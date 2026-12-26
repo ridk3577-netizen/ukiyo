@@ -35,15 +35,15 @@ const canHurt=d=>d.inv<=0&&d.st!=='down'&&d.st!=='up'&&!W.over;
 /* 一次伤害：连招第六下起递减，一套最多 450 */
 function strike(a,d,o){
  if(d.dg>0&&!o.ult&&!o.t&&!W.over){perfect(d);return 0}if(!canHurt(d))return 0;const hx=o.x??d.x-a.face*.15,hy=o.y??d.y+1.25;let v=o.d;
- if(a.k==='r'&&a.form==='b'&&!o.ult&&!o.nb)v*=1.2;if(!d.ai&&W.easy)v*=.5;let crit=0;if(a.crit>0&&!o.ch&&!o.ult&&!o.t){v*=1.5;crit=1;a.crit=0;o={...o,big:Math.max(1.7,o.big||1),s:'heavy'}}
+ if(a.k==='r'&&a.form==='b'&&!o.ult&&!o.nb)v*=1.2;if(W.easy)v*=d.ai?1.3:.3;let crit=0;if(a.crit>0&&!o.ch&&!o.ult&&!o.t){v*=1.5;crit=1;a.crit=0;o={...o,big:Math.max(1.7,o.big||1),s:'heavy'}}
  if(d.st==='shell'){d.store=Math.min(160,d.store+v);d.flash=.06;burst('streak',hx,hy,5,5,.2,.4,C.gold,{al:1});Snd.play('block');return 1}
  const col=o.c||(a.k==='y'?C.ice:a.form==='b'?C.vio:C.lum);
  if(d.guard&&!o.gb&&!o.ult&&!o.t){v*=.2;d.hp=Math.max(1,d.hp-v);d.gT=.22;d.vx=a.face*(o.ch?.6:1.8);d.hurt=0;Snd.play('block');fx({k:'shield',f:d,l:.22,c:col});burst('streak',d.x+d.face*.4,hy,6,6,.2,.45,col,{al:1});hitstop(.03);buzz(1);a.en=Math.min(100,a.en+2);return 0}
  if(d.guard&&o.gb)say(d,'破防','#ffd9a0');
  if(o.t)v=o.d;else{if(!(d.st==='hit'||d.st==='air'||d.st==='ice')){d.cN=0;d.cD=0}d.cN++;if(!o.ult&&d.cN>=6)v*=Math.max(.4,1-.1*(d.cN-5))}
- let brk=false;if(d.cD+v>=CAP&&!o.t){v=Math.max(0,CAP-d.cD);brk=!o.ult}d.cD+=v;
- const was=d.hp;d.hp=Math.max(0,d.hp-v);d.hurt=0;d.flash=.06;if(o.ice&&d.k==='r'){d.frost=Math.min(HP*.9,d.frost+v*.4)}
- if(!o.ult&&!o.t)a.en=Math.min(100,a.en+5);d.en=Math.min(100,d.en+3);combo(a,d);
+ let brk=false;if(d.cD+v>=CAP&&!o.t&&!W.show){v=Math.max(0,CAP-d.cD);brk=!o.ult}d.cD+=v;
+ const was=d.hp;d.hp=Math.max(W.show?1:0,d.hp-v);d.hurt=0;d.flash=.06;if(o.ice&&d.k==='r'){d.frost=Math.min(HP*.9,d.frost+v*.4)}
+ if(!o.ult&&!o.t)a.en=Math.min(100,a.en+(W.easy&&!a.ai?9:5));d.en=Math.min(100,d.en+3);combo(a,d);
  if(d.k==='y'&&d.hp>0){const q=h=>h>750?0:h>500?1:h>250?2:3;if(q(d.hp)!==q(was)){iceHit(d.x,d.y+2.3,1.6);Snd.play('shatter');say(d,'冰冠断了','#dff4ff')}}
  const B_=o.big||1,small=o.ch||o.ult&&!o.up;spark(hx,hy,col,small?.5:B_,a.face);if(o.ice)iceHit(hx,hy,small?.5:B_);if(a.k==='r'&&!o.ch)plume(hx,hy,small?3:6,a.form);
  num(d,v,B_>=1.5||crit,col);if(crit)say(a,'反击','#fff1c4');
@@ -142,6 +142,8 @@ function stepF(f,dt){
  if(f.wep==='sword'&&!W.over&&(f.wT-=dt)<=0&&f.st!=='act'&&f.st!=='down'){f.wep='lance';fx({k:'forge',f,l:.5});iceHit(...hand(f),1);if(!f.dead)dress(f,false)}
  stepGown(f,dt);
  if(f.k==='r'&&f.form==='l'&&f.hurt>3&&f.hp>0&&!W.over&&f.hp<HP-f.frost){f.hp=Math.min(HP-f.frost,f.hp+12*dt);f.heal=1;if(rnd()<dt*14)pt(rnd()<.5?'b0':'b1',f.x-f.face*rnd(.2,1.4),rnd(1,2.4),0,.7,.8,.13,C.lum,{r:0,dr:0})}else f.heal=0;
+ /* 展示：能量一直满，冷却几乎没有，木桩一秒没挨打就回满 */
+ if(W.show&&me&&!W.lock){if(f===me){if(!(f.st==='act'&&(f.an==='ult'||f.act.d>90)))f.en=Math.min(100,f.en+dt*160);for(const k in f.cd)f.cd[k]=Math.min(f.cd[k],.6)}else{f.dx=f.dy=0;f.en=0;if(f.hurt>1&&f.hp<HP){f.hp=Math.min(HP,f.hp+dt*1500);f.frost=Math.max(0,f.frost-dt*1500)}}}
  if(f.spk){f.spk.t-=dt;f.spk.icd-=dt;if(f.spk.t<=0||f.spk.n<=0){if(f.spk.n>0)burst('shard',f.x,1.3,8,2,.5,.18,C.w,{add:.2,g:-9});f.spk=null}}
  if(f.fea&&(f.fea.t-=dt)<=0)f.fea=null;
  if(f.wet>0&&rnd()<dt*16)pt('dot',f.x+rnd(-.35,.35),f.y+rnd(.4,2.1),0,-1.6,.4,.045,C.rain,{g:-6,add:.3});
@@ -194,12 +196,13 @@ function stepP(dt){const P=W.P;for(let i=P.length;i--;){const p=P[i];if(W.stop>0
 /* ---- 系统控制的那一边 ---- */
 function think(f,dt){const d=oth(f),g=Math.abs(d.x-f.x),ez=W.easy;if((f.aT=(f.aT||0)-dt)>0)return;f.dy=0;
  const go=v=>f.dx=v*f.face,r=rnd();
+ if(ez){if(d.st==='down'||d.st==='up'){f.dx=g<2.6?-f.face:0;f.aT=.9;return}if(f.st==='act'){f.dx=0;if(f.an==='n1'&&f.at>f.act.q-.12&&d.st==='hit'&&g<3.2&&r<.2)ask(f,'atk');f.aT=.1;return}if(f.st==='free'&&r<.42){f.dx=rnd()<.3&&g>2?f.face*.6:0;f.aT=rnd(.5,1);return}}
  if(d.st==='act'&&d.an!=='ult'&&d.at<.3&&g<3.6&&f.st==='free'&&f.gR!==d.act+d.ei){f.gR=d.act+d.ei;if(r<(ez?.12:.42)){go(-1);f.aT=.38;return}if(!ez&&r<.52&&f.k==='r'){ask(f,'dashb');f.aT=.3;return}if(!ez&&r<.62){f.dx=rnd()<.4?f.face:-f.face;ask(f,'dodge');f.aT=.35;return}}
  if(W.pr.some(p=>p.f===d&&!p.home&&Math.abs(p.x-f.x)<3.2)&&rnd()<(ez?.03:.12)){{const q=rnd();q<.45?go(-1):q<.7||ez?ask(f,'jump'):(f.dx=f.face,ask(f,'dodge'))}f.aT=.35;return}
- if(f.en>=100&&d.st!=='down'&&(f.k==='r'||d.wet>0||f.cd.up>1)&&rnd()<(ez?.03:.2)){ask(f,'ult');f.aT=.5;return}
+ if(f.en>=100&&d.st!=='down'&&(f.k==='r'||d.wet>0||f.cd.up>1)&&rnd()<(ez?.05:.2)){ask(f,'ult');f.aT=.5;return}
  if(f.st==='act'){if(f.at>f.act.q-.12&&/^[ns]\d/.test(f.an)&&(d.st==='hit'||d.st==='air'||rnd()<.3)&&g<(f.k==='y'?3.2:5.6))ask(f,'atk');f.aT=.05;return}
  if(f.st!=='free'){f.aT=.08;return}
- const slow=ez?rnd(.35,.8):rnd(.08,.3),c=k=>!(f.cd[k]>0);
+ const slow=ez?rnd(.8,1.5):rnd(.08,.3),c=k=>!(f.cd[k]>0);
  if(f.k==='y'){
   if(g>3.3){if(c('back')&&r<.35){ask(f,'back');go(0)}else if(c('up')&&r<.6){ask(f,'up');go(0)}else if(c('skill')&&r<.72)ask(f,'skill');else go(r<.93?1:-1);f.aT=slow+.1}
   else{if(c('down')&&r<.2&&g>1)ask(f,'down');else if(c('skill')&&r<.32)ask(f,'skill');else if(f.wep==='lance'&&r<.42){ask(f,'heavy')}else if(r<.86)ask(f,'atk');else if(g<1.6&&r<.94)ask(f,'dashb');else go(-1);if(f.wep==='sword'&&g>2)go(1);else if(r<.86)go(0);f.aT=slow}

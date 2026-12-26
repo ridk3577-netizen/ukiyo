@@ -62,26 +62,27 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}button:focus-
 </style>
 <div id="pad" hidden><div id="zone"></div><div id="stk" style="pointer-events:none"><div id="nub"></div><div class="chip" id="cu"></div><div class="chip" id="cd"></div><div class="chip" id="cb"></div></div>
 <button class="btn" id="ba" aria-label="攻击"></button><button class="btn" id="bd" aria-label="闪避"></button><button class="btn" id="bs" aria-label="技能"></button><button class="btn" id="bu" aria-label="大招"></button>
-<button id="ps" aria-label="暂停"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
+<button id="ey" aria-label="藏起按钮和血条" hidden><svg viewBox="0 0 24 24"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="ps" aria-label="暂停"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button></div>
 <style>
 #menu{position:absolute;inset:0;display:grid;justify-items:center;align-content:space-between;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));text-align:center;background:linear-gradient(#17133499,#17133400 34%,#17133400 58%,#171334d9)}
 #menu h1{margin:0;font-weight:400;font-size:clamp(40px,14.5vh,84px);line-height:1.05;text-shadow:0 0 30px #7466e0,0 2px 10px #0a0720}#sub{margin:4px 0 0;font-size:18px;text-shadow:0 1px 6px #0a0720}
 #pick{display:grid;grid-template-columns:1fr 1fr;gap:min(26vw,300px);margin-bottom:10px}#pick button{min-width:170px;min-height:54px;padding:4px 20px;font-size:23px;line-height:1.1;border:0;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}#py{background:#dff5ff;color:#1b3f78}#pr{background:#2a1f63;color:#efeaff}#pick small{display:block;font-size:14px}
-#row{display:flex;gap:18px;justify-content:center;align-items:center}#row label,#row button{min-height:44px;display:flex;align-items:center;gap:8px;font-size:17px;background:none;border:0;text-shadow:0 1px 5px #0a0720;padding:0 6px}#row button{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}#ez{width:21px;height:21px;accent-color:#7a6cf0}
+#row{display:flex;gap:18px;justify-content:center;align-items:center}#row label,#row button{min-height:44px;display:flex;align-items:center;gap:8px;font-size:17px;background:none;border:0;text-shadow:0 1px 5px #0a0720;padding:0 6px}#row button{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}#seg{display:flex;border:1px solid #ffffffb3;background:#120e3099}#row #seg button{min-width:66px;justify-content:center;text-decoration:none;padding:0 12px}#row #seg button[aria-pressed=true]{background:#eceaff;color:#1d1846;text-shadow:none}
+#ey{position:absolute;pointer-events:auto;left:50%;margin-left:26px;top:calc(50px + var(--st));width:44px;height:44px;border:0;background:none;padding:10px;opacity:.85}#ey svg{display:block;fill:none;stroke:#fff;stroke-width:1.7}#ey[hidden]{display:none}.clean #hud,.clean #cmb,.clean #says,.clean #ps,.clean #stk,.clean .btn{opacity:0!important}.clean #ey{opacity:.22}.show .pip{visibility:hidden}
 #list{position:absolute;inset:0;background:#171334f2;padding:calc(14px + var(--st)) calc(20px + var(--sr)) calc(14px + var(--sb)) calc(20px + var(--sl));overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch}#list .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 34px;max-width:900px;margin:0 auto}#list h2{margin:0 0 6px;font-weight:400;font-size:24px;line-height:1.1}#list dl{margin:0;display:grid;grid-template-columns:104px 1fr;gap:3px 10px;font-size:15px;line-height:1.32}#list dt{color:#cfc6ff}#list dd{margin:0}#list p{max-width:900px;margin:8px auto 0;font-size:15px}#lx{display:block;margin:10px auto 0;min-height:44px;padding:0 24px;border:0;background:var(--ink);color:var(--night);font-size:17px}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--night);font-size:20px}#load i{display:block;width:220px;height:4px;margin-top:14px;background:#ffffff2e}#load b{display:block;height:100%;background:var(--ice);transform-origin:0 50%;transform:scaleX(0)}
 </style>
-<div id="menu" hidden><div><h1>冰冠与黑羽</h1><p id="sub">至日天城，尤利特拉对 Raz</p></div><div><div id="pick"><button id="py">尤利特拉<small>冰，远近都压人</small></button><button id="pr">Raz<small>流明与黑羽</small></button></div><div id="row"><label><input type="checkbox" id="ez">慢慢玩</label><button id="ls">出招表</button><button id="mu">声音：开</button><button id="rs" hidden>继续</button></div></div></div>
+<div id="menu" hidden><div><h1>冰冠与黑羽</h1><p id="sub">至日天城，尤利特拉对 Raz</p></div><div><div id="pick"><button id="py">尤利特拉<small>冰，远近都压人</small></button><button id="pr">Raz<small>流明与黑羽</small></button></div><div id="row"><div id="seg" role="group" aria-label="模式"><button data-m="e">简单</button><button data-m="n">普通</button><button data-m="s">展示</button></div><button id="ls">出招表</button><button id="mu">声音：开</button><button id="rs" hidden>继续</button></div></div></div>
 <div id="list" hidden><div class="g"><section><h2 style="color:var(--ice)">尤利特拉</h2><dl><dt>攻击</dt><dd>冰枪四段。换成冰剑后是五段，更快更短</dd><dt>攻击 长按</dt><dd>范围一击，冰枪换成冰剑，持续 12 秒</dd><dt>上 + 攻击</dt><dd>雨水：减速、淋湿，大招伤害加四分之一</dd><dt>下 + 攻击</dt><dd>岩石：破防，把人顶飞</dd><dt>后拉 + 攻击</dt><dd>投掷冰枪，飞满全屏</dd><dt>技能</dt><dd>五根冰刺：各挡一次打断，跟着普攻一起扎</dd><dt>大招</dt><dd>时停暴风雪</dd></dl></section>
 <section><h2 style="color:#c3b9ff">Raz</h2><dl><dt>攻击</dt><dd>两段远程切割，第三段冲上去翅扫加回旋踢</dd><dt>攻击 长按</dt><dd>飓风卷着羽刃往前推</dd><dt>上 + 攻击</dt><dd>召来六枚羽毛，普攻打中就射一枚</dd><dt>下 + 攻击</dt><dd>气流：推开对手，吹散冰枪和雨</dd><dt>后拉 + 攻击</dt><dd>五枚飞羽</dd><dt>技能</dt><dd>流明是光壳，黑羽是双翼切割</dd><dt>技能 长按</dt><dd>切换。流明会自愈，黑羽伤害加两成</dd><dt>大招</dt><dd>六翼乱切</dd></dl></section></div>
 <p>轮盘上推是跳，下推是蹲，往身后拉是防御，同一边快推两下是冲刺。闪避朝轮盘的方向闪，能穿过对手，不推就往后闪；快被打中的那一下闪开，对面会变慢，你的下一击加半倍伤害。用键盘：WASD 或方向键移动，J 攻击，K 技能，L 大招，空格闪避。</p><button id="lx">关掉</button></div>
 <div id="load"><span>冰冠与黑羽</span><i><b></b></i></div>
 </div>
-<script src="meta.js?v=3"></script>
-<script src="gfx.js?v=3"></script>
-<script src="sound.js?v=3"></script>
-<script src="fight.js?v=3"></script>
-<script src="draw.js?v=3"></script>
-<script src="main.js?v=3"></script>
+<script src="meta.js?v=4"></script>
+<script src="gfx.js?v=4"></script>
+<script src="sound.js?v=4"></script>
+<script src="fight.js?v=4"></script>
+<script src="draw.js?v=4"></script>
+<script src="main.js?v=4"></script>
 </body>
 </html>

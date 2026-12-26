@@ -36,27 +36,33 @@ const KEY={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'u',ArrowUp:'u',K
 addEventListener('keydown',e=>{if(e.repeat)return;if(mode!=='fight'){return}const k=KEY[e.code];if(k){e.preventDefault();key[k]=1;kst()}else if(e.code==='KeyJ')atkDn();else if(e.code==='KeyK')skDn();else if(e.code==='KeyL')ulDn();else if(e.code==='Space'||e.code==='KeyI'){e.preventDefault();dgDn()}else if(e.code==='Escape')pause()});
 addEventListener('keyup',e=>{const k=KEY[e.code];if(k){key[k]=0;kst()}else if(e.code==='KeyJ')atkUp();else if(e.code==='KeyK')skUp()});
 for(const t of['contextmenu','gesturestart','selectstart'])addEventListener(t,e=>e.preventDefault(),{passive:false});game.addEventListener('touchstart',e=>{if(!e.target.closest('#menu,#list'))e.preventDefault()},{passive:false});
+/* ---- 模式：简单 e，普通 n，展示 s（对手当木桩） ---- */
+let dif='e';try{dif=localStorage.getItem('crown-mode')||'e'}catch(e){}if(!'ens'.includes(dif))dif='e';
+const SUB={e:'简单：对手出手慢，打人也轻',n:'普通：对手会防、会闪、会抓你',s:'展示：对手站着不动，大招随便放'};
+function seg(){for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',b.dataset.m===dif)}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{dif=b.dataset.m;seg();$('sub').textContent=SUB[dif];try{localStorage.setItem('crown-mode',dif)}catch(e){}});seg();
+$('ey').onclick=()=>game.classList.toggle('clean');
 /* ---- 流程 ---- */
-function setup(){const w=[A?A.wins:0,B?B.wins:0],en=[A?A.en:0,B?B.en:0],ez=$('ez').checked;W=world();W.easy=ez;A=fighter('y',-2,1);B=fighter('r',2,-1);A.wins=w[0];B.wins=w[1];A.en=en[0];B.en=en[1];me=you==='y'?A:B;(you==='y'?B:A).ai=1}
+function setup(){const w=[A?A.wins:0,B?B.wins:0],en=[A?A.en:0,B?B.en:0];W=world();W.easy=dif==='e';W.show=dif==='s';A=fighter('y',-2,1);B=fighter('r',2,-1);A.wins=w[0];B.wins=w[1];A.en=en[0];B.en=en[1];me=you==='y'?A:B;(you==='y'?B:A).ai=W.show?0:1}
 function start(k){you=k;A=B=null;round=1;$('menu').hidden=true;$('hud').hidden=$('pad').hidden=false;Snd.init();begin0()}
-function begin0(){setup();mode='intro';paused=false;clock=75;W.lock=1;W.intro=1;hold=skh=null;stick(0,0);$('cmb').className='';$('cutin').hidden=true;big(['第一局','第二局','决胜局'][round-1],'',1000);Snd.bell(61);Snd.music(true);Snd.duck(.55);intro=1.7}
+function begin0(){setup();mode='intro';paused=false;clock=75;W.lock=1;W.intro=1;hold=skh=null;stick(0,0);$('cmb').className='';$('cutin').hidden=true;game.classList.toggle('show',!!W.show);game.classList.remove('clean');$('ey').hidden=!W.show;if(W.show)me.en=100;big(W.show?'展示':['第一局','第二局','决胜局'][round-1],'',1000);Snd.bell(61);Snd.music(true);Snd.duck(.55);intro=1.7}
 function finish(){const w=W.winner;mode='after';if(w){w.wins++;big(W.time?'时间到':'K.O.','',1500)}else{A.wins++;B.wins++;big('平手','',1500)}
  setTimeout(()=>{if(mode!=='after')return;const a=A.wins>1,b=B.wins>1;if(a||b){const win=a&&b?null:a?A:B;menu(win?(win===me?'你赢了':'你输了'):'平手',win===A?'她的眼睛，变回了彩虹色':win===B?'冰冠落在白玉地上':'谁也没有后退')}else{round++;begin0()}},3300)}
-function menu(t,s){mode='menu';paused=false;Snd.music(false);$('hud').hidden=$('pad').hidden=true;$('cmb').className='';big('');$('rs').hidden=true;$('menu').hidden=false;$('menu').querySelector('h1').textContent=t||'冰冠与黑羽';$('sub').textContent=s||'至日天城，尤利特拉对 Raz';A=B=null;setup();A.x=-2.35;B.x=2.35;A.ai=B.ai=0;me=null;W.lock=1}
-function pause(){if(mode!=='fight'||paused)return;paused=true;stick(0,0);Snd.music(false);$('menu').hidden=false;$('menu').querySelector('h1').textContent='暂停';$('sub').textContent='选人会重新开始';$('rs').hidden=false}
+function menu(t,s){mode='menu';game.classList.remove('clean');paused=false;Snd.music(false);$('hud').hidden=$('pad').hidden=true;$('cmb').className='';big('');$('rs').hidden=true;$('menu').hidden=false;$('menu').querySelector('h1').textContent=t||'冰冠与黑羽';$('sub').textContent=s||'至日天城，尤利特拉对 Raz';A=B=null;setup();A.x=-2.35;B.x=2.35;A.ai=B.ai=0;me=null;W.lock=1}
+function pause(){if(mode!=='fight'||paused)return;game.classList.remove('clean');paused=true;stick(0,0);Snd.music(false);$('menu').hidden=false;$('menu').querySelector('h1').textContent='暂停';$('sub').textContent='选人会重新开始';$('rs').hidden=false}
 $('ps').onclick=pause;$('rs').onclick=()=>{paused=false;$('menu').hidden=true;Snd.music(true)};$('py').onclick=()=>start('y');$('pr').onclick=()=>start('r');$('ls').onclick=()=>$('list').hidden=false;$('lx').onclick=()=>$('list').hidden=true;
 let muted=false;$('mu').onclick=()=>{muted=!muted;Snd.init();Snd.mute(muted);$('mu').textContent='声音：'+(muted?'关':'开')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 /* ---- 血条 ---- */
 const sx=(e,v)=>e.style.transform=`scaleX(${clamp(v,0,1)})`,H=[0,1].map(i=>{const h=$('h'+i),q=s=>h.querySelector(s);return{h,hp:q('.hp'),lag:q('.lag'),fr:q('.fr'),n:q('.nm span'),s:q('small'),p:h.querySelectorAll('.pip'),en:q('.en i')}});
-function hud(){[A,B].forEach((f,i)=>{const h=H[i];sx(h.hp,f.hp/HP);sx(h.lag,f.lag/HP);sx(h.fr,f.frost/HP);sx(h.en,f.en/100);h.h.classList.toggle('low',f.hp<250&&f.hp>0);h.h.classList.toggle('b',f.form==='b');h.n.textContent=f.k==='y'?'尤利特拉':'Raz';h.s.textContent=f.k==='y'?(f.wep==='sword'?'冰剑 '+Math.ceil(f.wT):'冰枪'):(f.form==='b'?'黑羽':f.heal?'流明，自愈中':'流明');h.p.forEach((p,j)=>p.classList.toggle('on',f.wins>j))});$('clk').textContent=Math.ceil(clock);
+function hud(){[A,B].forEach((f,i)=>{const h=H[i];sx(h.hp,f.hp/HP);sx(h.lag,f.lag/HP);sx(h.fr,f.frost/HP);sx(h.en,f.en/100);h.h.classList.toggle('low',f.hp<250&&f.hp>0);h.h.classList.toggle('b',f.form==='b');h.n.textContent=f.k==='y'?'尤利特拉':'Raz';h.s.textContent=f.k==='y'?(f.wep==='sword'?'冰剑 '+Math.ceil(f.wT):'冰枪'):(f.form==='b'?'黑羽':f.heal?'流明，自愈中':'流明');h.p.forEach((p,j)=>p.classList.toggle('on',f.wins>j))});$('clk').textContent=W.show?'∞':Math.ceil(clock);
  if(!me)return;const cd=(e,k,m)=>{const v=Math.max(0,me.cd[k]||0);e.style.setProperty('--k',v/m);return v},M=MV[me.k];cd($('cu'),'up',M.up.cd);cd($('cd'),'down',M.down.cd);cd($('cb'),'back',M.back.cd);$('cb').classList.toggle('flip',me.face<0);const y=me.k==='y';$('cu').textContent=y?'雨':'羽';$('cd').textContent=y?'岩':'风';$('cb').textContent=y?'投枪':'飞羽';
  icon($('bd'),'dodge');cd($('bd'),'dodge',.75);icon($('ba'),y?me.wep:'cut');icon($('bs'),y?'spk':me.form==='b'?'wing':'shell');icon($('bu'),y?'snow':'six');const v=cd($('bs'),'skill',M.skill.cd);$('bs').querySelector('em').textContent=v>0?Math.ceil(v):'';const bu=$('bu');bu.style.setProperty('--k',me.en/100);bu.style.setProperty('--c',y?'#8fd4ff':'#a58cff');bu.classList.toggle('full',me.en>=100)}
 let cutF=null;function cutin(){const c=W.cut&&W.cut.f,e=$('cutin');if(c===cutF)return;cutF=c;e.hidden=!c;$('pad').classList.toggle('off',!!c);if(c){const y=c.k==='y';e.style.setProperty('--c',y?'#4fb4ff':'#ff2f55');e.style.setProperty('--n',y?'#10275c':'#3d0a1e');e.innerHTML=`<div class="bnd"><img src="img/cut_${y?'y':'r'}.webp" alt=""></div><p>${y?'时停暴风雪':'黑羽'}</p>`}}
 function tick(dt){
  if(mode==='intro'){W.intro=Math.max(0,W.intro-dt);const p=intro;intro-=dt;if(p>.6&&intro<=.6){big('开打','',600);Snd.bell(73);W.lock=0;mode='fight';kst()}}
  if(mode==='fight'){if(hold){hold.t+=dt;if(hold.t>.22&&!hold.done&&me.st==='free'&&me.y<=.02)me.chg=1;if(hold.t>.5&&!hold.done){hold.done=1;me.chg=0;ask(me,'heavy')}}if(skh&&(skh.t+=dt)>.3){skh=null;ask(me,'swap')}
-  if(!W.over&&!W.cut&&W.stop<=0){clock-=dt;if(clock<=0){clock=0;W.over=.01;W.time=1;W.winner=A.hp===B.hp?null:A.hp>B.hp?A:B}}}
+  if(!W.show&&!W.over&&!W.cut&&W.stop<=0){clock-=dt;if(clock<=0){clock=0;W.over=.01;W.time=1;W.winner=A.hp===B.hp?null:A.hp>B.hp?A:B}}}
  for(let n=Math.ceil(dt/.0168),i=0;i<n;i++)update(dt/n);
  if(mode==='fight'&&W.over){const l=W.winner&&oth(W.winner);if(l&&l.dead&&l.k==='r'&&l.st==='down'&&l.form==='b'){l.form='l';l.grow=0;plume(l.x,.6,20,'b',4);bits(l.x,.6,18,3)}if(W.over>1)finish()}
  if(cbT>0&&(cbT-=dt)<=0)$('cmb').classList.remove('on')}
