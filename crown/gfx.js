@@ -19,7 +19,7 @@ if(fx.x>.05){vec2 q=(u-.5)*fx.x*.022;c=c*.4+(texture(s,u-q).rgb+texture(s,u-q*2.
 c+=texture(b,u).rgb*fx.w+texture(b2,u).rgb*fx.w*.9;
 c+=vec3(1.,.95,1.)*slc.w*(.006/(abs(sd)+.0025));
 float l=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(l),c,.25)*tint.rgb,tint.a);
-float m=max(c.r,max(c.g,c.b));if(m>.93){float k=.93+.09*(1.-exp(-(m-.93)*2.2));c*=k/m;c=mix(c,vec3(k),smoothstep(1.5,3.6,m)*.8);}
+float m=max(c.r,max(c.g,c.b));if(m>.93){float k=.93+.09*(1.-exp(-(m-.93)*2.2));c*=k/m;c=mix(c,vec3(k),smoothstep(2.,5.,m)*.62);}
 c=mix(c,vec3(1.),fx.y);float v=length((t-.5)*vec2(1.05,1.));c*=1.-fx.z*smoothstep(.35,.85,v);
 if(imp.w>0.){float h=dot(texture(s,u).rgb,vec3(.33));float k=smoothstep(.4,.52,h)*(1.-smoothstep(1.15,1.4,h));c=mix(c,mix(vec3(.02,.01,.05),imp.rgb,k),imp.w);}o=vec4(c,1.);}`);
 const N=15000,V=12,buf=new Float32Array(N*V);let n=0,cur=null,drawn=0;

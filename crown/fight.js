@@ -23,7 +23,13 @@ const dust=(x,n=8)=>burst('smoke',x,.08,n,2,.6,.6,[.85,.82,.95],{add:.1,a:.5,gr:
 
 /* ---- 人物 ---- */
 function fighter(k,x,face){return{k,x,y:0,vx:0,vy:0,face,hp:HP,lag:HP,frost:0,en:0,form:'l',wep:'lance',wT:0,noW:0,wa:1.2,st:'free',act:null,at:0,ei:0,n:0,nT:0,stun:0,cN:0,cD:0,cd:{},wet:0,slow:0,spk:null,fea:null,shell:0,store:0,ice:0,guard:0,gT:0,inv:0,hurt:9,flash:0,sx:1,sy:1,lean:0,rot:0,dx:0,dy:0,buf:null,chg:0,pj:0,dash:0,dv:0,air:0,pose:'idle',pp:null,pT:9,gh:[],vis:1,rag:0,wins:0,ai:0}}
-const P0=f=>(f.k==='y'?'y_':f.form+'_')+f.pose;
+const P0=f=>(f.k==='y'?f.gown?'g_':'y_':f.form+'_')+f.pose;
+/* 换装：冰从脚底往上长，头纱最后落下；时间到，从上往下碎成雪 */
+const GUP=.62,GVEIL=.42,GDN=.3;
+function dress(f,on){if(!!f.gown===on)return;f.gown=on;f.gT0=0;f.gOn=on;f.pp=null;f.cx=undefined;if(on){fx({k:'floor',x:f.x,r:1.9,l:.7,c:C.ice});fx({k:'cracks',x:f.x,l:.9,r:1.3,c:C.ice});Snd.play('shell')}else{Snd.play('shatter');fx({k:'ring',x:f.x,y:.05,r:1.5,l:.5,c:C.ice,flat:1});for(let i=0;i<46;i++){const u=rnd();pt(i%3?'flake':'shard',f.x+rnd(-1,1)*lerp(.75,.25,u),f.y+u*1.9,rnd(-1.6,1.6),rnd(.2,1.8),rnd(.8,1.7),i%3?rnd(.08,.2):rnd(.07,.16),i%2?C.w:[.6,.85,1.1],{g:-2.2,add:.35,vr:rnd(-4,4),dr:1.4})}}}
+const gLine=f=>f.gOn?lerp(-.1,2.7,ease(Math.min(1,f.gT0/GUP))*.35+Math.min(1,f.gT0/GUP)*.65):lerp(2.7,-.1,Math.min(1,f.gT0/GDN)),gBusy=f=>f.gT0<(f.gOn?GUP:GDN);
+function stepGown(f,dt){if(f.gT0===undefined)return;f.gT0+=dt;if(gBusy(f)&&f.st!=='down'){const y=f.y+gLine(f);for(let i=0;i<3;i++)pt(i?'flake':'dot',f.x+rnd(-.75,.75)*(1-y*.22),y+rnd(-.08,.08),rnd(-1,1),f.gOn?rnd(.4,2):rnd(-1,.3),rnd(.35,.8),i?rnd(.07,.17):.05,hot(C.ice,1.35),{g:-2,add:.6})}
+ if(f.gown&&f.y<=.02&&Math.abs(f.vx)>.6&&rnd()<dt*34){pt('flake',f.x-Math.sign(f.vx)*rnd(.2,.8),rnd(.02,.12),-f.vx*.1,rnd(.1,.6),.7,rnd(.05,.12),hot(C.ice,1.3),{add:.6,dr:2});pt('streak',f.x-Math.sign(f.vx)*rnd(0,.6),rnd(-.05,.02),-f.vx*.15,0,.4,rnd(.4,.8),C.ice,{al:1,a:.35})}}
 function setPose(f,p){if(f.pose===p)return;f.pp=P0(f);f.pose=p;f.pT=0;f.sx=.965;f.sy=1.035}
 const canHurt=d=>d.inv<=0&&d.st!=='down'&&d.st!=='up'&&!W.over;
 /* 一次伤害：连招第六下起递减，一套最多 450 */
@@ -54,8 +60,11 @@ function strike(a,d,o){
  setPose(d,'hit');d.pT=0;d.sx=1.1;d.sy=.91;d.lean=.16+.06*B_;if(!o.ch)dust(d.x,4);return 1}
 /* 掐准时机闪掉：对面变慢，下一击加半倍 */
 function perfect(f){if(W.witch)return;W.witch={f,t:1.15};f.crit=2.4;f.en=Math.min(100,f.en+15);f.inv=Math.max(f.inv,.4);say(f,'极限闪避','#fff1c4');Snd.play('witch');buzz(2);wave(f.x,f.y+1.2,1.3);W.dim=.5;W.ca=.7;W.zp=.1;fx({k:'shk',x:f.x,y:f.y+1.2,r:2.2,l:.5,c:f.k==='y'?C.ice:f.form==='b'?C.vio:C.lum,a:0,live:1})}
-function cancel(f){f.dg=0;f.act=null;f.chg=0;f.pj=0;f.dash=0;f.buf=null;f.rot=0;f.vis=1}
-function ko(a,d){cancel(d);d.st='air';d.vy=5;d.vx=a.face*3;d.dead=1;W.over=.001;W.winner=a;W.slow=1.6;shake(.35);W.flash=.35;W.imp=.16;W.dim=.75;W.zp=.2;W.witch=null;wave(d.x,d.y+1.2,1.4);Snd.play('ko');Snd.duck(.12);buzz(4);d.spk=d.fea=null;a.spk=null;W.stop=0;W.Z=[];
+function cancel(f){if(f.st==='act'&&f.an==='ult'&&f.act&&f.act.d<90){f.st='free';W.stop=0;breakUlt(f)}f.dg=0;f.act=null;f.chg=0;f.pj=0;f.dash=0;f.buf=null;f.rot=0;f.vis=1}
+function breakUlt(d){d.uE=0;d.gh=[];d.ghost=0;W.dimT=0;W.tt=null;W.slc=null;W.F=W.F.filter(e=>e.t<.02&&(e.k==='imp'||e.k==='shk'));const o=oth(d);if(o.st==='ice'){o.st='free';o.ice=0;o.bind=0}
+ for(const p of W.P)if(p.uf||p.hold||p.c==='fb'||p.c==='fw'){p.uf=p.hold=0;p.vx=rnd(-1.2,1.2);p.vy=rnd(-.4,1.6);p.g=-rnd(3,6);p.dr=1.1;p.vr=rnd(-4,4);p.l=p.m=rnd(1.4,2.6)}else if(p.c==='streak')p.l=Math.min(p.l,.12);
+ for(let i=0;i<44;i++)pt('shard',W.cam.x+rnd(-4.6,4.6),rnd(.4,4.3),rnd(-1,1),rnd(-.5,1),rnd(.9,1.8),rnd(.06,.2),d.k==='y'?C.ice:i%2?C.red:C.vio,{g:-7,add:.35,vr:rnd(-7,7),dr:.6});Snd.play('shatter')}
+function ko(a,d){const u=d.st==='act'&&d.an==='ult'&&d.act&&d.act.d<90;cancel(d);d.st='air';d.vy=5;d.vx=a.face*3;d.dead=1;W.over=.001;W.winner=a;W.slow=1.6;shake(.35);W.flash=.35;W.imp=.16;W.dim=.75;W.zp=.2;W.witch=null;wave(d.x,d.y+1.2,1.4);Snd.play('ko');Snd.duck(.12);buzz(4);d.spk=d.fea=null;a.spk=null;W.stop=0;if(u)W.flash=.15;W.Z=[];
  if(d.k==='y'){d.crownless=1;iceHit(d.x,d.y+2.4,4);Snd.play('shatter')}else{plume(d.x,1.3,40,d.form,7);bits(d.x,1.3,24,5)}}
 const gap=f=>(oth(f).x-f.x)*f.face;
 function melee(f,r,o,h=1.7){const d=oth(f),g=gap(f);if(g>-.7&&g<r+.25&&Math.abs(d.y-f.y)<h)return strike(f,d,o);return 0}
@@ -76,8 +85,8 @@ const MV={y:{
  s3:{d:.26,q:.14,p:[[0,'cast'],[.04,'slash']],e:[[.02,f=>lunge(f,3.4)],[.06,cut(2.1,26,{},{a0:1.4,a1:-1.2,w:.6})]]},
  s4:{d:.28,q:.16,p:[[0,'slash'],[.05,'cast']],e:[[.02,f=>lunge(f,3.4)],[.07,cut(2.1,30,{},{a0:-1.3,a1:1.7,w:.7})]]},
  s5:{d:.56,q:.4,p:[[0,'raise'],[.13,'slash']],e:[[.1,f=>lunge(f,6)],[.16,cut(2.4,60,{big:1.7,kb:3.4,up:4.4,hs:.1,sh:.14},{a0:2.5,a1:-1.2,w:1.3,l:.3})]]},
- heavy:{d:.62,q:.42,p:[[0,'raise'],[.09,'slash']],e:[[.1,f=>{Snd.play('big');Snd.play('shatter');for(const a of[f.face,-f.face])fx({k:'arc',f,x:f.x,y:1,face:a,l:.36,r:2.5,w:1.4,a0:2.4,a1:-.6,c:C.ice});fx({k:'ring',x:f.x,y:.15,r:2.9,l:.45,c:C.ice,flat:1});for(let i=-7;i<8;i++)fx({k:'spike',x:f.x+i*.38,l:.85,dl:Math.abs(i)*.02,h:(1.5-Math.abs(i)*.12)*rnd(.75,1.1)});fx({k:'magic',x:f.x,y:.04,l:.7,r:2.6,c:C.ice,flat:1});fx({k:'pillar',x:f.x,l:.4,c:C.ice,w:1.6});W.dim=Math.max(W.dim,.4);const d=oth(f);if(Math.abs(d.x-f.x)<2.75&&d.y<1.9)strike(f,d,{d:110,ice:1,big:2,up:6,kb:1.6,hs:.12,sh:.2});
-  const h=hand(f);iceHit(h[0],h[1],3);f.wep='sword';f.wT=12;f.n=0;fx({k:'forge',f,l:.5});say(f,'冰剑','#dff4ff')}]]},
+ heavy:{d:.62,q:.42,p:[[0,'raise'],[.09,'slash']],e:[[.1,f=>{Snd.play('big');Snd.play('shatter');for(const a of[f.face,-f.face])fx({k:'arc',f,x:f.x,y:1,face:a,l:.36,r:2.5,w:1.4,a0:2.4,a1:-.6,c:C.ice});fx({k:'ring',x:f.x,y:.15,r:2.9,l:.45,c:C.ice,flat:1});for(let i=-7;i<8;i++)if(Math.abs(i)>1)fx({k:'spike',x:f.x+i*.38,l:.7,dl:Math.abs(i)*.02,h:(1.5-Math.abs(i)*.12)*rnd(.75,1.1)});fx({k:'magic',x:f.x,y:.04,l:.6,r:2.6,c:C.ice,flat:1});fx({k:'pillar',x:f.x,l:.3,c:C.ice,w:1.3});W.dim=Math.max(W.dim,.4);const d=oth(f);if(Math.abs(d.x-f.x)<2.75&&d.y<1.9)strike(f,d,{d:110,ice:1,big:2,up:6,kb:1.6,hs:.12,sh:.2});
+  const h=hand(f);iceHit(h[0],h[1],3);f.wep='sword';f.wT=12;f.n=0;dress(f,true);fx({k:'forge',f,l:.5});say(f,'冰剑','#dff4ff')}]]},
  up:{cd:6,d:.5,q:.36,p:[[0,'cast']],e:[[.24,f=>{const d=oth(f);W.Z.push({k:'rain',f,x:clamp(d.x,-HALF,HALF),t:0,l:2.6,hit:0});fx({k:'magic',x:d.x,y:3.5,l:2.3,r:1.9,c:C.rain,flat:1});fx({k:'magic',x:d.x,y:.02,l:2.3,r:1.7,c:C.deep,flat:1});Snd.play('rain')}]]},
  down:{cd:4,d:.75,q:.58,p:[[0,'raise'],[.3,'slash']],e:[[.12,f=>{const x=f.x+f.face*clamp(gap(f),1.1,3.4);f.rx=x;fx({k:'crack',x,l:.5});dust(x,5)}],[.35,f=>{const x=f.rx;for(const[i,h,a]of[[0,1.75,0],[-.42,1.1,.32],[.45,1.25,-.28],[-.8,.6,.5],[.85,.7,-.5]])fx({k:'spire',x:x+i,h,a,l:.75,dl:Math.abs(i)*.05});dust(x,16);fx({k:'pillar',x,l:.45,c:C.rock,w:1.5});fx({k:'floor',x,r:2.6,l:.5,c:C.ice});fx({k:'cracks',x,l:1.1,r:1.7,c:C.ice});burst('dot',x,.3,34,9,.8,.06,hot(C.ice,1.8),{g:-14,dir:Math.PI/2,arc:.8});W.dim=Math.max(W.dim,.35);burst('rock',x,.3,18,7.5,1,.24,C.w,{add:0,g:-15,dir:Math.PI/2,arc:.9});Snd.play('rock');shake(.16);const d=oth(f);if(Math.abs(d.x-x)<.95&&d.y<.95)strike(f,d,{d:70,gb:1,up:5.6,kb:.8,big:1.6,hs:.12,sh:.2,c:C.rock,s:'heavy'})}]]},
  back:{cd:3,d:.62,q:.5,p:[[0,'raise'],[.2,'throw']],e:[[.2,f=>{f.noW=.6;thr(f,'lance',{d:80,o:{ice:1,big:1.4,kb:4.5,hs:.08,sh:.12,st:.45}});Snd.play('throw');lunge(f,-1.4)}]]},
@@ -130,7 +139,8 @@ function stepF(f,dt){
  if(f.ghost>0){f.ghost-=dt;if((f.gt=(f.gt||0)-dt)<0){f.gt=.035;f.gh.push({p:P0(f),x:f.x,y:f.y,face:f.face,l:.26,rot:f.lean+f.rot})}}for(const g of f.gh)g.l-=dt;f.gh=f.gh.filter(g=>g.l>0);
  if(W.stop>0&&f.st==='ice'){f.ice-=dt;return}
  for(const k in f.cd)f.cd[k]-=dt;f.inv-=dt;f.hurt+=dt;f.crit=(f.crit||0)-dt;f.wet-=dt;f.slow-=dt;f.noW-=dt;f.gT-=dt;if(f.nT>0)f.nT-=dt;
- if(f.wep==='sword'&&(f.wT-=dt)<=0&&f.st!=='act'){f.wep='lance';fx({k:'forge',f,l:.5});iceHit(...hand(f),1)}
+ if(f.wep==='sword'&&!W.over&&(f.wT-=dt)<=0&&f.st!=='act'&&f.st!=='down'){f.wep='lance';fx({k:'forge',f,l:.5});iceHit(...hand(f),1);if(!f.dead)dress(f,false)}
+ stepGown(f,dt);
  if(f.k==='r'&&f.form==='l'&&f.hurt>3&&f.hp>0&&!W.over&&f.hp<HP-f.frost){f.hp=Math.min(HP-f.frost,f.hp+12*dt);f.heal=1;if(rnd()<dt*14)pt(rnd()<.5?'b0':'b1',f.x-f.face*rnd(.2,1.4),rnd(1,2.4),0,.7,.8,.13,C.lum,{r:0,dr:0})}else f.heal=0;
  if(f.spk){f.spk.t-=dt;f.spk.icd-=dt;if(f.spk.t<=0||f.spk.n<=0){if(f.spk.n>0)burst('shard',f.x,1.3,8,2,.5,.18,C.w,{add:.2,g:-9});f.spk=null}}
  if(f.fea&&(f.fea.t-=dt)<=0)f.fea=null;
