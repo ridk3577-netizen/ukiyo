@@ -62,7 +62,7 @@ function tick(dt){
  if(cbT>0&&(cbT-=dt)<=0)$('cmb').classList.remove('on')}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000||.016,dt=Math.min(.05,raw);last=t;if(raw<.2){ema=ema*.95+raw*.05;lagT=ema>.0215?lagT+raw:0;if(lagT>1.5&&q0>.6){q0*=.85;lagT=0;ema=.016;layout()}}if(mode==='load')return;if(!paused)tick(dt);cutin();render(GW/GH,dt);if(mode!=='menu')hud()}
 /* ---- 读图 ---- */
-async function load(){if(!G){$('load').textContent='这台设备打不开 WebGL2，换个浏览器试试';return}layout();addEventListener('resize',layout);const N=Object.keys(META).concat('crown','bg');let k=0;TX.atl=G.tex(ATL);
+async function load(){if(!G){game.style.width=game.style.height='100%';$('load').textContent='这台设备打不开 WebGL2，换个浏览器试试';return}layout();addEventListener('resize',layout);const N=Object.keys(META).concat('crown','bg');let k=0;TX.atl=G.tex(ATL);
  await Promise.all(N.map(async n=>{const i=new Image;i.src=`img/${n}.webp`;try{await i.decode()}catch(e){await new Promise((r,j)=>{if(i.complete&&i.naturalWidth)r();else{i.onload=r;i.onerror=r}})}TX[n]=G.tex(i);$('load').querySelector('b').style.transform=`scaleX(${++k/N.length})`}));for(const n of['cut_y','cut_r'])new Image().src=`img/${n}.webp`;
  $('load').remove();menu()}
 load();requestAnimationFrame(frame);
