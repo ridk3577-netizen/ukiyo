@@ -62,3 +62,11 @@ let mus=1,mt=0,mi=0,mT=0;const CH=[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52
 const music=()=>{if(mT)return;mT=setInterval(()=>{if(!ac||mute||!mus||paused||mode==='menu'||document.hidden){mt=0;return}const t=ac.currentTime,q=60/138/2;if(!mt||mt<t)mt=t+.06,mi&=~7;while(mt<t+.25){const a=mt-t,i=mi&7,c=CH[(mi>>3)%4],hot=Math.min(Y.hp,R.hp)<400,soft=frozen||sea>.3;
  if(!soft){if(i%4===0)tone(104,.42,.16,40,a);if(i===4)noise(1700,.7,.2,.13,900,a);if(i%2||hot)noise(7600,1.4,.06,.045,6500,a);tone(hz(c[0]-24+(i===6?7:0)),.17,q*.9,0,a,'triangle')}
  tone(hz(c[[0,2,3,2,1,2,3,1][i]]+12),soft?.05:.045,q*1.6,0,a,'triangle');if(!i)for(const n of c)tone(hz(n),.022,q*7.6,0,a,'sawtooth');mi++;mt+=q}},60)};
+
+/* 苹果会把连点当成放大网页：手势全挡掉；万一还是放大了，自己弹回来 */
+{const no={passive:false},menu=t=>t.closest&&t.closest('.ov,#tp');
+ for(const k of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(k,e=>e.preventDefault(),no);
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!(e.target.closest&&e.target.closest('#hb')))e.cancelable&&e.preventDefault()},no);
+ document.addEventListener('touchend',e=>{if(!menu(e.target)&&e.cancelable)e.preventDefault()},no);
+ const vv=window.visualViewport,mv=document.querySelector('meta[name=viewport]'),base=mv.content;let bz=0;
+ if(vv)vv.addEventListener('resize',()=>{if(vv.scale<1.02||bz)return;bz=1;mv.content=base+',minimum-scale=1.0001';setTimeout(()=>{mv.content=base;scrollTo(0,0);bz=0;size()},120)})}

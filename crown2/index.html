@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>冰冠与黑羽 II</title>
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="description" content="冰之女神对六翼天使，第二部。能跳了，横过手机，开打。An ice goddess against a six-winged angel, round two.">
@@ -9,12 +9,12 @@
 <meta name="claude:search" content="《冰冠与黑羽 II》，二次元一对一格斗网页游戏。尤利特拉用冰枪和冰剑，Raz 在黑羽和流明之间切换。有连招、防御、极限闪避、大招切脸、三局两胜，能选难度和练习模式。横屏触屏操作，也能用键盘。">
 <style>
 :root{color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{touch-action:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#2b2140;color:#fff;font:600 16px/1.3 "PingFang SC","Noto Sans SC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
 #game.turn{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-button{border:1px solid #ffffff4d;border-radius:14px;background:#1d1433c0;color:#fff;font:inherit;touch-action:manipulation}button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+button{border:1px solid #ffffff4d;border-radius:14px;background:#1d1433c0;color:#fff;font:inherit}button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 [hidden]{display:none!important}h1,h2,h3,#bg,#tm{font-family:"Songti SC","Noto Serif SC",serif;font-weight:800;margin:0}
 /* 血条：左边冰，右边羽 */
 #hu{position:absolute;left:calc(16px + var(--l));right:calc(16px + var(--r));top:calc(10px + var(--t));display:grid;grid-template-columns:1fr 62px 1fr;gap:10px;pointer-events:none;text-shadow:0 1px 6px #120a26}
@@ -42,7 +42,7 @@ button{border:1px solid #ffffff4d;border-radius:14px;background:#1d1433c0;color:
 .rw{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#df{display:flex;margin-right:auto}#df button{border-radius:0;margin-left:-1px}#df button:first-child{border-radius:14px 0 0 14px}#df button:last-child{border-radius:0 14px 14px 0}#df [aria-pressed=true]{background:#e9e4ff;color:#251848}
 #ps,#ed{display:grid;place-content:center;justify-items:center;gap:14px;background:#130a28c0}#ps h2,#ed h2{font-size:44px;line-height:1.1}#ps .rw,#ed .rw{justify-content:center}#ed p{margin:0;font-size:16px;font-weight:500}
 #ed{background:linear-gradient(90deg,#130a28f0 20%,#130a2840 75%),url(img/face_y.webp) 70% 34%/cover,linear-gradient(120deg,#12275c,#5d9ee0);justify-content:start;justify-items:start;padding-left:calc(56px + var(--l))}#ed[data-f=b]{background:linear-gradient(90deg,#130a28f0 20%,#130a2820 75%),url(img/face_b.webp) 70% 34%/cover,linear-gradient(120deg,#16061f,#7a2a92)}#ed[data-f=l]{background:linear-gradient(90deg,#130a28f0 20%,#130a2820 75%),url(img/face_l.webp) 70% 34%/cover,linear-gradient(120deg,#5a5f9c,#d9b6e6)}#ed h2{font-size:64px}
-#hp{background:#130a28f2;display:flex;flex-direction:column;gap:10px}#hb{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;touch-action:pan-y;font-size:14px;font-weight:500}#hb h3{font-size:19px}#hb dl{margin:6px 0}#hb dt{font-weight:700;margin-top:7px;color:#ffe7b4}#hb dd{margin:0}#hx{align-self:flex-start}
+#hp{background:#130a28f2;display:flex;flex-direction:column;gap:10px}#hb{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;touch-action:pan-y;font-size:14px;font-weight:500}#hb *{touch-action:pan-y}#hb h3{font-size:19px}#hb dl{margin:6px 0}#hb dt{font-weight:700;margin-top:7px;color:#ffe7b4}#hb dd{margin:0}#hx{align-self:flex-start}
 #game.mu #hu,#game.mu #pad,#game.mu #jz,#game.mu .cb,#game.mu #tp,#game.mu #fl{display:none}#game.cut #hu,#game.cut #pad,#game.cut #js,#game.cut #fl,#game.cut #tp{opacity:0}
 #ct{position:absolute;left:6%;top:58%;opacity:0;pointer-events:none;font-family:"Songti SC","Noto Serif SC",serif;font-weight:900;line-height:1;letter-spacing:.06em;color:#fff;text-shadow:0 0 22px #6fb8ff,0 3px 0 #0b1a3a,0 0 4px #0b1a3a}
 #ct.on{animation:ct 1.12s both cubic-bezier(.1,.8,.2,1)}#ct.face_b{text-shadow:0 0 22px #ff2f86,0 3px 0 #1a0220,0 0 4px #1a0220}#ct.face_l{text-shadow:0 0 22px #d79bff,0 3px 0 #2a2350,0 0 4px #2a2350}
@@ -62,10 +62,10 @@ button{border:1px solid #ffffff4d;border-radius:14px;background:#1d1433c0;color:
 <div class="ov" id="hp" hidden><button id="hx">返回</button><div id="hb"></div></div>
 <div id="ct"></div>
 <div id="ld">她正在走过来…</div></div>
-<script src="meta.js?v=3"></script>
-<script src="core.js?v=3"></script>
-<script src="fx.js?v=3"></script>
-<script src="fight.js?v=3"></script>
-<script src="hud.js?v=3"></script>
-<script src="main.js?v=3"></script>
+<script src="meta.js?v=4"></script>
+<script src="core.js?v=4"></script>
+<script src="fx.js?v=4"></script>
+<script src="fight.js?v=4"></script>
+<script src="hud.js?v=4"></script>
+<script src="main.js?v=4"></script>
 </body></html>
