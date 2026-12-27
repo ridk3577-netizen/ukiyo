@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>冰冠与黑羽 II</title>
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="冰之女神对六翼天使，第二部。能跳了，横过手机，开打。An ice goddess against a six-winged angel, round two.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ridk3577-netizen.github.io/ukiyo/crown2/"><meta property="og:title" content="冰冠与黑羽 II"><meta property="og:description" content="冰之女神对六翼天使，第二部。能跳了，横过手机，开打。An ice goddess against a six-winged angel, round two.">
+<meta property="og:image" content="https://ridk3577-netizen.github.io/ukiyo/crown2/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="《冰冠与黑羽 II》，二次元一对一格斗网页游戏。尤利特拉用冰枪和冰剑，Raz 在黑羽和流明之间切换。有连招、防御、极限闪避、大招切脸、三局两胜，能选难度和练习模式。横屏触屏操作，也能用键盘。">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2140;color:#fff;font:600 16px/1.3 "PingFang SC","Noto Sans SC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+#game.turn{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+button{border:1px solid #ffffff4d;border-radius:14px;background:#1d1433c0;color:#fff;font:inherit;touch-action:manipulation}button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,#bg,#tm{font-family:"Songti SC","Noto Serif SC",serif;font-weight:800;margin:0}
+/* 血条：左边冰，右边羽 */
+#hu{position:absolute;left:calc(16px + var(--l));right:calc(16px + var(--r));top:calc(10px + var(--t));display:grid;grid-template-columns:1fr 62px 1fr;gap:10px;pointer-events:none;text-shadow:0 1px 6px #120a26}
+.sd{min-width:0}.nm{display:flex;align-items:baseline;gap:8px;font-size:15px;margin-bottom:4px}.nm small{font-size:13px;font-weight:500;opacity:.85}.sd.r .nm{flex-direction:row-reverse}
+.wn{display:flex;gap:5px;margin-left:auto}.sd.r .wn{margin:0 auto 0 0}.wn u{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid #ffffffb0;background:#1a103080}.wn u.on{background:#ffe9b8;border-color:#fff;box-shadow:0 0 9px #ffdf9a}
+.hb{position:relative;height:15px;background:#0d0820c8;border:1px solid #ffffff80;transform:skewX(-24deg);overflow:hidden}.sd.r .hb,.sd.r .eb{transform:skewX(24deg)}.hb i,.eb i{position:absolute;inset:0;transform-origin:100% 0}.sd.r i{transform-origin:0 0}
+.lg{background:#ffb6a0}.hp{background:linear-gradient(#f4fcff,#8fd0f7 45%,#4c94dd)}.sd.r .hp{background:linear-gradient(#ffe3f6,#d36bd0 45%,#7a3bc2)}.sd.r .fz{transform-origin:100% 0;background:repeating-linear-gradient(60deg,#cfeeffb0 0 4px,#8fc6ee80 4px 8px)}
+.eb{position:relative;height:6px;width:62%;margin:5px 0 0 auto;background:#0d0820b0;transform:skewX(-24deg);overflow:hidden}.sd.r .eb{margin:5px auto 0 0}.eb i{background:#ffd98a}.eb.full i{background:#fff3cf;box-shadow:0 0 10px #ffd98a}
+#tm{text-align:center;font-size:32px;line-height:40px;font-variant-numeric:tabular-nums}#tm.lo{color:#ff9a8c}
+#pz{position:absolute;left:50%;top:calc(52px + var(--t));margin-left:-22px;width:44px;height:44px;padding:0;background:none;border:0;display:grid;place-items:center}#pz:before{content:"";width:10px;height:13px;border:solid #ffffffd0;border-width:0 3.5px}
+.cb{position:absolute;top:calc(92px + var(--t));opacity:0;transition:opacity .2s;font-size:15px;text-shadow:0 2px 8px #120a26}.cb.on{opacity:1}.cb b{font:italic 800 40px/1 Georgia,serif;margin-right:5px;display:inline-block;animation:pn .16s}#cy{left:calc(22px + var(--l));color:#d9f1ff}#cr{right:calc(22px + var(--r));color:#ffd4f3}@keyframes pn{0%{transform:scale(1.5)}}
+#fl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.dm{position:absolute;font:italic 800 21px/1 Georgia,serif;color:#fff;text-shadow:0 0 6px #1b2f6b,0 2px 2px #0b1230;animation:dm .75s both cubic-bezier(.1,.8,.3,1)}.dm.y{text-shadow:0 0 7px #7a1a86,0 2px 2px #20062e}.dm.h{font-size:40px;color:#ffe9a8}@keyframes dm{0%{opacity:0;transform:translate(-50%,8px) scale(1.7)}18%{opacity:1;transform:translate(-50%,0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+.pp{position:absolute;white-space:nowrap;font-size:18px;color:#fff6d8;text-shadow:0 0 8px #40206e,0 2px 3px #1a0c30;animation:pp 1s both}@keyframes pp{0%{opacity:0;transform:translate(-50%,10px)}14%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+#bg{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:70px;line-height:1;letter-spacing:.08em;opacity:0;pointer-events:none;text-shadow:0 0 26px #9ad0ff,0 0 5px #142050,0 4px 0 #142050}#bg.on{animation:bg 1.15s both cubic-bezier(.1,.8,.2,1)}@keyframes bg{0%{opacity:0;transform:scale(1.7)}18%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+/* 手指区 */
+#jz{position:absolute;left:0;top:74px;bottom:0;width:44%;touch-action:none}#js{position:absolute;left:calc(26px + var(--l));bottom:calc(24px + var(--b));width:112px;height:112px;border-radius:50%;border:2px solid #ffffff66;background:#140c2a4d;pointer-events:none;display:grid;place-items:center}#js.on{transform:translate(-50%,-50%);border-color:#ffffffb0}#jk{width:50px;height:50px;border-radius:50%;background:#ffffffc4;box-shadow:0 0 16px #fff6}
+#pad{position:absolute;right:var(--r);bottom:var(--b)}.ab{position:absolute;width:var(--s);height:var(--s);right:calc(var(--x) - var(--s)/2);bottom:calc(var(--y) - var(--s)/2);border-radius:50%;padding:0;font-size:14px;touch-action:none;background:#1b1236b8;border:1.5px solid #ffffff7a;overflow:hidden}
+.ab span{position:relative;z-index:1;text-shadow:0 1px 4px #000a}.ab i{position:absolute;inset:0;border-radius:50%}.ab.cd span{opacity:.55}.ab.dn{transform:scale(.92);filter:brightness(1.5)}
+.atk{--s:90px;--x:66px;--y:62px;font-size:20px;border-width:2.5px;border-color:#fff}.dodge{--s:60px;--x:156px;--y:44px}.skill{--s:64px;--x:134px;--y:124px;font-size:16px}.ult{--s:70px;--x:46px;--y:158px;font-size:16px}.jump{--s:62px;--x:224px;--y:50px;font-size:17px;border-color:#fff}.m1{--s:54px;--x:270px;--y:112px}.m2{--s:54px;--x:206px;--y:122px}.m3{--s:54px;--x:158px;--y:190px}.alt{--s:54px;--x:92px;--y:222px}
+#game[data-me=y] .atk{background:#4f9be0b8}#game[data-me=r] .atk{background:#8b3fc0b8}.ab.rdy{border-color:#ffe7a6;color:#fff6dc;box-shadow:0 0 18px #ffd98acc;background:#8a5f2ec0}
+.ov{position:absolute;inset:0;padding:calc(14px + var(--t)) calc(22px + var(--r)) calc(14px + var(--b)) calc(22px + var(--l))}.ov button{min-height:46px;padding:0 18px;font-size:16px}.ov .go{background:#f2f7ff;color:#1b2350;border-color:#fff;min-width:150px;font-size:19px}
+#mn{display:flex;flex-direction:column;gap:12px;background:linear-gradient(#160d2e8c,#160d2ee0)}#mn h1{font-size:34px;letter-spacing:.06em;line-height:1.1}
+.cs{flex:1;min-height:0;display:flex;gap:0}.cd2{flex:1;position:relative;overflow:hidden;border:0;border-radius:0;background-size:cover;background-position:60% 34%;text-align:left;display:flex;align-items:flex-end;padding:12px 26px!important;opacity:.5;transition:flex .25s,opacity .25s}.cd2[data-c=y]{background-image:linear-gradient(#0000 45%,#0b1636d0),url(img/face_y.webp),linear-gradient(120deg,#12275c,#5d9ee0);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}.cd2[data-c=r]{margin-left:-34px;background-image:linear-gradient(#0000 45%,#1c062ed0),url(img/face_b.webp),linear-gradient(120deg,#16061f,#7a2a92);clip-path:polygon(44px 0,100% 0,100% 100%,0 100%);padding-left:40px!important}
+.cd2[aria-pressed=true]{opacity:1;flex:1.5}.cd2 strong{font:800 25px/1.2 "Songti SC","Noto Serif SC",serif}.cd2 small{display:block;font-size:14px;font-weight:500}
+.rw{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#df{display:flex;margin-right:auto}#df button{border-radius:0;margin-left:-1px}#df button:first-child{border-radius:14px 0 0 14px}#df button:last-child{border-radius:0 14px 14px 0}#df [aria-pressed=true]{background:#e9e4ff;color:#251848}
+#ps,#ed{display:grid;place-content:center;justify-items:center;gap:14px;background:#130a28c0}#ps h2,#ed h2{font-size:44px;line-height:1.1}#ps .rw,#ed .rw{justify-content:center}#ed p{margin:0;font-size:16px;font-weight:500}
+#ed{background:linear-gradient(90deg,#130a28f0 20%,#130a2840 75%),url(img/face_y.webp) 70% 34%/cover,linear-gradient(120deg,#12275c,#5d9ee0);justify-content:start;justify-items:start;padding-left:calc(56px + var(--l))}#ed[data-f=b]{background:linear-gradient(90deg,#130a28f0 20%,#130a2820 75%),url(img/face_b.webp) 70% 34%/cover,linear-gradient(120deg,#16061f,#7a2a92)}#ed[data-f=l]{background:linear-gradient(90deg,#130a28f0 20%,#130a2820 75%),url(img/face_l.webp) 70% 34%/cover,linear-gradient(120deg,#5a5f9c,#d9b6e6)}#ed h2{font-size:64px}
+#hp{background:#130a28f2;display:flex;flex-direction:column;gap:10px}#hb{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;touch-action:pan-y;font-size:14px;font-weight:500}#hb h3{font-size:19px}#hb dl{margin:6px 0}#hb dt{font-weight:700;margin-top:7px;color:#ffe7b4}#hb dd{margin:0}#hx{align-self:flex-start}
+#game.mu #hu,#game.mu #pad,#game.mu #jz,#game.mu .cb,#game.mu #pz,#game.mu #fl{display:none}#game.cut #hu,#game.cut #pad,#game.cut #js,#game.cut #fl,#game.cut #pz{opacity:0}
+#ct{position:absolute;left:6%;top:58%;opacity:0;pointer-events:none;font-family:"Songti SC","Noto Serif SC",serif;font-weight:900;line-height:1;letter-spacing:.06em;color:#fff;text-shadow:0 0 22px #6fb8ff,0 3px 0 #0b1a3a,0 0 4px #0b1a3a}
+#ct.on{animation:ct 1.12s both cubic-bezier(.1,.8,.2,1)}#ct.face_b{text-shadow:0 0 22px #ff2f86,0 3px 0 #1a0220,0 0 4px #1a0220}#ct.face_l{text-shadow:0 0 22px #d79bff,0 3px 0 #2a2350,0 0 4px #2a2350}
+@keyframes ct{0%{opacity:0;transform:translateX(-90px) skewX(-8deg)}22%{opacity:1;transform:skewX(-8deg)}84%{opacity:1;transform:translateX(14px) skewX(-8deg)}100%{opacity:0;transform:translateX(60px) skewX(-8deg)}}
+#ld{position:absolute;inset:0;display:grid;place-items:center;background:#2b2140;transition:opacity .4s}
+</style></head><body>
+<div id="game"><canvas id="c"></canvas>
+<div id="fl"></div>
+<div id="hu"><div class="sd y"><div class="nm"><span>尤利特拉</span><small id="fy"></small><span class="wn" id="wy"></span></div><div class="hb"><i class="lg" id="gy"></i><i class="hp" id="hy"></i></div><div class="eb"><i id="ey"></i></div></div><div id="tm">75</div><div class="sd r"><div class="nm"><span>Raz</span><small id="fr"></small><span class="wn" id="wr"></span></div><div class="hb"><i class="lg" id="gr"></i><i class="hp" id="hr"></i><i class="fz" id="zr"></i></div><div class="eb"><i id="er"></i></div></div></div>
+<div class="cb" id="cy"><b>0</b>连击</div><div class="cb" id="cr"><b>0</b>连击</div>
+<div id="jz"><div id="js"><div id="jk"></div></div></div><div id="pad"></div><button id="pz" aria-label="暂停"></button>
+<div id="bg"></div>
+<div class="ov" id="mn"><h1>冰冠与黑羽 II</h1><div class="cs"><button class="cd2" data-c="y"><span><strong>尤利特拉</strong><small>冰枪破防，冰剑连段</small></span></button><button class="cd2" data-c="r"><span><strong>Raz</strong><small>黑羽打得疼，流明拖得久</small></span></button></div>
+<div class="rw"><div id="df"><button data-d="e">简单</button><button data-d="n">普通</button><button data-d="h">困难</button></div><button id="hl">出招表</button><button id="tr">练习</button><button id="go" class="go">开打</button></div></div>
+<div class="ov" id="ps" hidden><h2>暂停</h2><div class="rw"><button id="rs" class="go">继续</button><button id="ra">重新开始</button><button id="bm">回菜单</button></div><div class="rw"><button id="h2">出招表</button><button id="mt">声音：开</button><button id="mc">音乐：开</button><button id="hd">画质：高清</button></div></div>
+<div class="ov" id="ed" hidden><h2 id="eh"></h2><p id="et"></p><div class="rw"><button id="ag" class="go">再来一局</button><button id="bk">换人</button></div></div>
+<div class="ov" id="hp" hidden><button id="hx">返回</button><div id="hb"></div></div>
+<div id="ct"></div>
+<div id="ld">她正在走过来…</div></div>
+<script src="meta.js"></script>
+<script src="core.js"></script>
+<script src="fx.js"></script>
+<script src="fight.js"></script>
+<script src="hud.js"></script>
+<script src="main.js"></script>
+</body></html>
