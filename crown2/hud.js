@@ -44,12 +44,12 @@ function hud(dt){if(me)me.mx=mode==='menu'||flow>0?0:J.x;
 const show=id=>{for(const i of['mn','ps','ed','hp'])$(i).hidden=i!==id;$('game').classList.toggle('mu',!!id)};
 let pick='y',from='mn';const sel=()=>{for(const b of document.querySelectorAll('.cd2'))b.setAttribute('aria-pressed',b.dataset.c===pick);for(const b of document.querySelectorAll('#df button'))b.setAttribute('aria-pressed',b.dataset.d===diff)};
 function showMenu(){mode='menu';paused=false;me=null;Y.wins=R.wins=0;reset();show('mn');sel()}
-const start=m=>{snd();music(1);show(null);play(pick==='y'?Y:R,m);ui()};
+const start=m=>{snd();music(1);show(null);$('qt').hidden=m!=='train';play(pick==='y'?Y:R,m);ui()};
 const pause=()=>{if(mode==='menu'||!$('ed').hidden)return;paused=true;show('ps')},resume=()=>{paused=false;show(null)};
 function showEnd(w){const win=w===me;mode='menu';$('ed').dataset.f=w===Y?'y':w===R?R.form:'y';$('eh').textContent=!w?'平手':win?'赢了':'输了';$('et').textContent=!w?'谁也没让谁':w===Y?'尤利特拉站到了最后':'Raz 还飘在那儿，连裙子都没乱';show('ed')}
 const on=(i,f)=>$(i).onclick=()=>{snd();f()};
 document.querySelectorAll('.cd2').forEach(b=>b.onclick=()=>{snd();pick=b.dataset.c;sel()});document.querySelectorAll('#df button').forEach(b=>b.onclick=()=>{snd();diff=b.dataset.d;sel()});
-on('go',()=>start('fight'));on('tr',()=>start('train'));on('pz',pause);on('rs',resume);on('ag',()=>start(lastM));on('bk',showMenu);on('ra',()=>{resume();start(mode)});on('bm',showMenu);
+on('go',()=>start('fight'));on('tr',()=>start('train'));on('pz',pause);on('qt',showMenu);on('rs',resume);on('ag',()=>start(lastM));on('bk',showMenu);on('ra',()=>{resume();start(mode)});on('bm',showMenu);
 let lastM='fight';{const p=play;play=(f,m)=>{lastM=m;p(f,m)}}
 const TB={y:[['普攻','连点。冰枪四段，冰剑五段'],['长按普攻','扫开一圈，枪剑互换'],['上 + 普攻','冰雨，淋湿了走不快'],['下 + 普攻','冰刺，能破防。拿剑时是冰棱'],['后 + 普攻','投枪。拿剑时是冲斩'],['冰环','五枚冰刺护身，挡打断，跟着普攻一起扎'],['大招','时停暴风雪']],r:[['普攻','连点三段，前两段能打很远，第三段冲过去翅扫加踢'],['长按普攻','飓风'],['上 + 普攻','羽阵，跟着普攻一枚枚射出去'],['下 + 普攻','气流，推开人，吹散冰雨和冰枪'],['后 + 普攻','飞羽'],['点技能','黑羽是双翼切割，能破防。流明是光壳，关住她，碎的时候一起算账'],['长按技能','黑羽和流明互换'],['大招','黑羽是六翼乱切，流明是极光，全场变慢，自己回血']]};
 const help=f=>{from=f;$('hb').innerHTML=['y','r'].map(k=>`<section><h3>${k==='y'?'尤利特拉':'Raz'}</h3><dl>${TB[k].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></section>`).join('')+'<section><h3>两个人都一样</h3><dl><dt>跳</dt><dd>能跳过冰刺、投枪和横扫。空中按普攻是下劈，按闪避是空中冲刺，各一次。在空中挨打会直接摔下来</dd><dt>破招</dt><dd>对方刚起手就打中他，伤害多四分之一</dd><dt>撞墙</dt><dd>被击飞撞到边上，再掉一截血</dd><dt>往后拉</dt><dd>防御。破防招挡不住</dd><dt>闪避</dt><dd>在被打中的那一下闪开，对方会变慢，你下一击更疼</dd><dt>挣脱</dt><dd>被连打时闪避键会亮，花 40 能量弹开对方</dd><dt>流明</dt><dd>一会儿没挨打就慢慢回血。冰伤的一部分回不来</dd><dt>黑羽</dt><dd>伤害更高</dd></dl></section>';show('hp')};
