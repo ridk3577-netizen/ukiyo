@@ -22,7 +22,7 @@ const reach=(a,k)=>k==='atk'?a===Y?Y.form==='L'?1500:1130:R.n===3?1150:2050:({ai
 /* 基础伤害 */
 const POW={Y:33,R:29};
 const DIF={e:[.4,1.35,.55],n:[1,1,1],h:[1.25,.92,1.5]};
-const hold=v=>hs=Math.max(hs,v),jolt=(p,x,y,s=1)=>{const soft=SOFT[curK]&&p<1.2;Y.oT=R.oT=9;hold(soft?.022:.045+.052*Math.min(p,2.3));shake=Math.max(shake,(calm?8:24)*p);if(!calm)kick+=s*(soft?18:75)*p;zoom=Math.max(zoom,(soft?.02:.038)*p);ca=Math.max(ca,.007*p);SF.hit(p);buzz(p>1.4?3:1);
+const hold=v=>hs=Math.max(hs,v),jolt=(p,x,y,s=1)=>{const soft=SOFT[curK]&&p<1.2;Y.oT=R.oT=9;hold(soft?.022:.045+.052*Math.min(p,2.3));shake=Math.max(shake,(calm?8:24)*p);if(!calm)kick+=s*(soft?18:75)*p;zoom=Math.max(zoom,(soft?.02:.038)*p);ca=Math.max(ca,.007*p);SF.hit(p);buzz((s>0?R:Y)===me?p>1.4?6:5:p>1.4?3:1);
  /* 挨打的人被砸扁一下再弹回来；一道光从伤口贯穿过去 */
  if(!soft){const v=s>0?R:Y,c=s>0?SN:RP();v.sv+=2.6+2.2*p;v.bv-=700*p;add(15,x+s*260,y,1500+700*p,70+40*p,.15,hot(c,1.3),{r:s>0?-.12:3.02,vx:s*2600});add(16,x,y,150*p+120,150*p+120,.2,hot(c,1),{gr:5});if(v.z>=0)fog(x+s*140,10,2,300+120*p,{vx:s*900*p})}
  /* 重击：顿帧之后再慢半拍，四周甩出一圈速度线 */

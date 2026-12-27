@@ -1,9 +1,9 @@
 /* 屏幕上的东西：血条、按钮、摇杆、菜单、音乐 */
 SF.block=()=>{noise(2600,2,.5,.12,1400);tone(1250,.18,.16,820,0,'triangle')};
 SF.ko=()=>{tone(90,1,.9,28);noise(900,.4,.9,.7,70,0,'lowpass');SF.ice(1.6);tone(1320,.2,1.4,1320,.05,'triangle')};
-/* 苹果没有震动接口，借系统开关的那一下触感 */
-const hx=document.createElement('label');hx.innerHTML='<input type="checkbox" switch tabindex="-1">';hx.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';hx.setAttribute('aria-hidden','true');document.body.appendChild(hx);
-const buzz=n=>{try{if(!navigator.vibrate&&n){hx.click();if(n>2)setTimeout(()=>hx.click(),60)}navigator.vibrate&&navigator.vibrate([0,8,18,14,60][n])}catch(e){}};
+/* 震动。安卓：轻击、重击、挨打、K.O. 各有节奏。苹果：只认手指真的点到开关的标签，所以出招键本身就是标签，抬手那一刻嗒一下 */
+const IOS=!navigator.vibrate&&navigator.maxTouchPoints>0&&'switch'in HTMLInputElement.prototype,VB=[0,12,[10,30,10],[30,20,46],[70,40,110],28,[60,25,34]];let bz=0;
+const buzz=n=>{const t=performance.now();if(!navigator.vibrate||n<4&&t-bz<45)return;bz=t;try{navigator.vibrate(VB[n])}catch(e){}};
 const FORM={L:'冰枪',S:'冰剑',b:'黑羽',l:'流明'},LB={atk:'普攻',throw:'投枪',spike:'冰刺',rain:'冰雨',dash:'冲斩',shoot:'冰棱',spk:'冰环',storm:'暴风雪',dodge:'闪避',dart:'飞羽',call:'羽阵',gust:'气流',jump:'跳',gale:'飓风',cut:'双翼',shell:'光壳',six:'六翼',tide:'极光'};
 /* ---- 飘字 ---- */
 const float=(cls,t,x,y)=>{const e=document.createElement('b');e.className=cls;e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';$('fl').appendChild(e);setTimeout(()=>e.remove(),cls==='pp'?1000:760);while($('fl').children.length>26)$('fl').firstChild.remove()};
@@ -21,9 +21,9 @@ const loc=e=>turn?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 const act1=s=>{if(!me||paused||mode==='menu')return;
  if(s==='atk'){const ax=Math.abs(J.x),ay=Math.abs(J.y),up=J.y<-.55&&ay>ax,dn=J.y>.55&&ay>ax,bk=J.x*(me===Y?1:-1)<-.55&&ax>=ay,m=up?me===Y?'m3':'m2':dn?me===Y?'m2':'m3':bk?'m1':0;if(m&&!(me.cd[slot(me,m)]>0)){press(me,slot(me,m));return}}
  press(me,slot(me,s))};
-SL.forEach(s=>{const b=document.createElement('button');b.className='ab '+s;b.innerHTML='<span></span><i></i>';btn[s]=b;$('pad').appendChild(b);let t=0,done=0;
+SL.forEach(s=>{const b=document.createElement(IOS?'label':'button');if(IOS){b.htmlFor='tick';b.setAttribute('role','button')}b.className='ab '+s;b.innerHTML='<span></span><i></i>';btn[s]=b;$('pad').appendChild(b);let t=0,done=0;
  const up=()=>{clearTimeout(t);t=0;b.classList.remove('dn');if(s==='skill'&&me===R&&!done)act1(s);done=1};
- b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}snd();b.classList.add('dn');done=0;const late=s==='skill'&&me===R;if(!late)act1(s);if(s==='atk'||late)t=setTimeout(()=>{if(done)return;done=1;press(me,slot(me,s==='atk'?'hold':'alt'))},320)};
+ b.onpointerdown=e=>{if(!IOS){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}}snd();b.classList.add('dn');done=0;const late=s==='skill'&&me===R;if(!late)act1(s);if(s==='atk'||late)t=setTimeout(()=>{if(done)return;done=1;press(me,slot(me,s==='atk'?'hold':'alt'))},320)};
  b.onpointerup=up;b.onpointercancel=()=>{done=1;up()};b.onclick=e=>{if(!e.detail)act1(s)}});
 /* 摇杆：左半边哪里按下去，哪里就是中心 */
 const jp=$('jz'),js=$('js'),jk=$('jk');
@@ -64,9 +64,9 @@ const music=()=>{if(mT)return;mT=setInterval(()=>{if(!ac||mute||!mus||paused||mo
  tone(hz(c[[0,2,3,2,1,2,3,1][i]]+12),soft?.05:.045,q*1.6,0,a,'triangle');if(!i)for(const n of c)tone(hz(n),.022,q*7.6,0,a,'sawtooth');mi++;mt+=q}},60)};
 
 /* 苹果会把连点当成放大网页：手势全挡掉；万一还是放大了，自己弹回来 */
-{const no={passive:false},menu=t=>t.closest&&t.closest('.ov,#tp');
+{const no={passive:false},menu=t=>t.closest&&t.closest(IOS?'.ov,#tp,.ab':'.ov,#tp');
  for(const k of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(k,e=>e.preventDefault(),no);
- document.addEventListener('touchmove',e=>{if(e.touches.length>1||!(e.target.closest&&e.target.closest('#hb')))e.cancelable&&e.preventDefault()},no);
+ document.addEventListener('touchmove',e=>{if(IOS&&e.target.closest&&e.target.closest('.ab'))return;if(e.touches.length>1||!(e.target.closest&&e.target.closest('#hb')))e.cancelable&&e.preventDefault()},no);
  document.addEventListener('touchend',e=>{if(!menu(e.target)&&e.cancelable)e.preventDefault()},no);
  const vv=window.visualViewport,mv=document.querySelector('meta[name=viewport]'),base=mv.content;let bz=0;
  if(vv)vv.addEventListener('resize',()=>{if(vv.scale<1.02||bz)return;bz=1;mv.content=base+',minimum-scale=1.0001';setTimeout(()=>{mv.content=base;scrollTo(0,0);bz=0;size()},120)})}
