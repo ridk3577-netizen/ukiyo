@@ -13,7 +13,7 @@ const play_=(k,g=1,o={})=>{if(mute)return;const t=ac.currentTime,gp=o.gap??.028;
  const s=ac.createBufferSource(),v=ac.createGain(),r=(o.r||1)*rnd(.96,1.045)*(slow>0&&!o.ui?.9:1),at=t+(o.at||0),l=Math.min(e[1],o.l||9)/r;s.buffer=buf;s.playbackRate.value=r;v.gain.setValueAtTime(g,at);if(o.l){v.gain.setValueAtTime(g,at+l*.7);v.gain.linearRampToValueAtTime(.0001,at+l)}
  let z=s.connect(v);if(o.p&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=o.p;z=v.connect(p)}z.connect(bus);s.start(at,e[0]+off,e[1]);SND.log&&SND.log.push(n+'@'+f_());V.push({s,g:v,e:at+l})};
 /* 重击落下去的瞬间，音乐让一让 */
-const duck=(d,l)=>{if(!master)return;const t=ac.currentTime,g=master.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.5*d,t,.012);g.setTargetAtTime(.5,t+l,.16)};
+const duck=(d,l)=>{window.MUS&&MUS.duck(d,l);if(!master)return;const t=ac.currentTime,g=master.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.5*d,t,.012);g.setTargetAtTime(.5,t+l,.16)};
 const def=(n,f)=>{SF[n]=(...a)=>{if(live())f(...a);else old[n]&&old[n](...a)}};
 /* 极光换成新的一段：旧的两声嘟嘟紧跟在后面，趁它们响之前先按住 */
 let inT=0;RM.tide=(o=>()=>{const m=mute;inT=1;try{return o()}finally{inT=0;mute=m}})(RM.tide);

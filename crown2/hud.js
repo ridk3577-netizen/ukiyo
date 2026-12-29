@@ -82,12 +82,12 @@ let lastM='fight';{const p=play;play=(f,m)=>{lastM=m;p(f,m)}}
 const TB={y:[['普攻','连点。冰枪四段，冰剑五段'],['长按普攻','扫开一圈，枪剑互换'],['上 + 普攻','冰雨，淋湿了走不快'],['下 + 普攻','冰刺，能破防。拿剑时是冰棱'],['后 + 普攻','投枪。拿剑时是冲斩'],['冰环','五枚冰刺护身，挡打断，跟着普攻一起扎'],['大招','时停暴风雪']],r:[['普攻','连点三段，前两段能打很远，第三段冲过去翅扫加踢'],['长按普攻','飓风'],['上 + 普攻','羽阵，跟着普攻一枚枚射出去'],['下 + 普攻','气流，推开人，吹散冰雨和冰枪'],['后 + 普攻','飞羽'],['点技能','黑羽是双翼切割，能破防。流明是光壳，关住她，碎的时候一起算账'],['长按技能','黑羽和流明互换'],['大招','黑羽是六翼乱切，流明是极光，全场变慢，自己回血']]};
 const help=f=>{from=f;$('hb').innerHTML=['y','r'].map(k=>`<section><h3>${k==='y'?'尤利特拉':'Raz'}</h3><dl>${TB[k].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></section>`).join('')+'<section><h3>两个人都一样</h3><dl><dt>跳</dt><dd>能跳过冰刺、投枪和横扫。空中按普攻是下劈，按闪避是空中冲刺，各一次。在空中挨打会直接摔下来</dd><dt>破招</dt><dd>对方刚起手就打中他，伤害多四分之一</dd><dt>撞墙</dt><dd>被击飞撞到边上，再掉一截血</dd><dt>往后拉</dt><dd>防御。破防招挡不住</dd><dt>闪避</dt><dd>在被打中的那一下闪开，对方会变慢，你下一击更疼</dd><dt>挣脱</dt><dd>被连打时闪避键会亮，花 40 能量弹开对方</dd><dt>流明</dt><dd>一会儿没挨打就慢慢回血。冰伤的一部分回不来</dd><dt>黑羽</dt><dd>伤害更高</dd></dl></section>';show('hp')};
 on('hl',()=>help('mn'));on('h2',()=>help('ps'));on('hx',()=>show(from));
-const tg=()=>{$('mt').textContent='声音：'+(mute?'关':'开');$('mc').textContent='音乐：'+(mus?'开':'关');$('hd').textContent='画质：'+(HD?'高清':'流畅')};
-on('mt',()=>{mute=!mute;tg()});on('mc',()=>{mus^=1;tg()});on('hd',()=>{HD^=1;PR=1;size();tg()});
+const tg=()=>{$('mt').textContent='声音：'+(mute?'关':'开');$('mc').textContent='音乐：'+(mus?'开':'关');$('hd').textContent='画质：'+(HD?'高清':'流畅');$('sg').textContent='时辰：'+['越打越晚','黄昏','深夜'][NG.m]};
+on('mt',()=>{mute=!mute;tg()});on('mc',()=>{mus^=1;tg()});on('sg',()=>{NG.m=(NG.m+1)%3;NG.v=ngT();try{localStorage.ngt=NG.m}catch(e){}tg()});on('hd',()=>{HD^=1;PR=1;size();tg()});
 addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac&&ac.suspend()}else if(ac)ac.resume()});addEventListener('contextmenu',e=>e.preventDefault());
 /* ---- 配乐：现场合成的小循环，被打得越惨，鼓越密 ---- */
 let mus=1,mt=0,mi=0,mT=0;const CH=[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52,56,59,64]],hz=n=>440*2**((n-69)/12);
-const music=()=>{if(mT)return;mT=setInterval(()=>{if(!ac||mute||!mus||paused||mode==='menu'||document.hidden){mt=0;return}const t=ac.currentTime,q=60/138/2;if(!mt||mt<t)mt=t+.06,mi&=~7;while(mt<t+.25){const a=mt-t,i=mi&7,c=CH[(mi>>3)%4],hot=Math.min(Y.hp,R.hp)<400,soft=frozen||sea>.3;
+const music=()=>{if(mT)return;mT=setInterval(()=>{if(!ac||mute||!mus||paused||mode==='menu'||document.hidden||window.MUS&&MUS.ok){mt=0;return}const t=ac.currentTime,q=60/138/2;if(!mt||mt<t)mt=t+.06,mi&=~7;while(mt<t+.25){const a=mt-t,i=mi&7,c=CH[(mi>>3)%4],hot=Math.min(Y.hp,R.hp)<400,soft=frozen||sea>.3;
  if(!soft){if(i%4===0)tone(104,.42,.16,40,a);if(i===4)noise(1700,.7,.2,.13,900,a);if(i%2||hot)noise(7600,1.4,.06,.045,6500,a);tone(hz(c[0]-24+(i===6?7:0)),.17,q*.9,0,a,'triangle')}
  tone(hz(c[[0,2,3,2,1,2,3,1][i]]+12),soft?.05:.045,q*1.6,0,a,'triangle');if(!i)for(const n of c)tone(hz(n),.022,q*7.6,0,a,'sawtooth');mi++;mt+=q}},60)};
 
