@@ -1,5 +1,6 @@
 /* 标题页：左边飘雪和碎冰，右边落黑羽，月亮慢慢呼吸。点一下进菜单，声音也从这一下正式打开 */
 {const tt=$('tt'),st=$('ts'),c=$('tc'),x=c.getContext('2d'),fx=new Image;fx.src='img/fx.webp';
+/* 没有 WebGL2 的旧设备：游戏不会自己量尺寸，这里撑满，至少看得见封面和提示 */if(!gl){$('game').style.width='100%';$('game').style.height='100%'}
 let on=1,w=1,h=1,sc=1,S_=1,l0=0,rdy=0;const A=[],N=calm?0:1,U=(a,b)=>a+Math.random()*(b-a);
 /* 画面永远铺满、顶端对齐：枪尖和冰冠不能被切 */
 const lay=()=>{if(!on)return;const W_=W>1?W:Math.max(innerWidth,innerHeight),H_=H>1?H:Math.min(innerWidth,innerHeight);if(W_===w&&H_===h)return;w=W_;h=H_;const s=S_=Math.max(w/2048,h/1152);st.style.width=2048*s+'px';st.style.height=1152*s+'px';st.style.left=(w-2048*s)/2+'px';sc=Math.min(2,devicePixelRatio||1);c.width=w*sc;c.height=h*sc};
