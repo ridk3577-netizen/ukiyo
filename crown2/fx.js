@@ -1,6 +1,6 @@
 /* 特效。冰和羽毛都是从立绘上剪下来的，见 img/fx.webp */
 let P=[],E=[],WV=[];
-const ICE=[1,1,1],CY=[.45,.85,1.5],BL=[.16,.42,1.5],SN=[1.1,1.35,1.7],VI=[.75,.32,1.7],PK=[1.7,.45,1.5],LU=[.62,1.0,1.65],LP=[1.55,1.5,1.9],hot=(c,k)=>c.map(v=>v*k);
+const ICE=[1.04,.95,1.13],CY=[.45,.85,1.5],BL=[.16,.42,1.5],SN=[1.1,1.35,1.7],VI=[.75,.32,1.7],PK=[1.7,.45,1.5],LU=[.62,1.0,1.65],LP=[1.55,1.5,1.9],hot=(c,k)=>c.map(v=>v*k);
 /* 格子：0 大冰锥 1 刀形冰 2-7 碎片 8 羽毛 9 雪花 10 11 冰雾 12 星芒 13 地面冰裂 14 光晕 15 火线 16 光环 17 闪点 */
 const add=(k,x,y,w,h,l,c,o={})=>{if(P.length<1100)P.push({k,x,y,w,h,l,m:l,c,vx:0,vy:0,r:0,vr:0,g:0,dr:0,a:1,ad:k>8&&k!==18?1:0,gr:0,z:2,cl:0,...o})};
 const wave=(x,y,s=1)=>{WV.push({x,y,t:0,s});if(WV.length>4)WV.shift()};
@@ -17,12 +17,12 @@ const slash=(x,y,s,o={})=>E.push({k:'sl',x,y,s,sq:.5,r:0,t:0,l:.34,d:0,a0:-2.5,s
 const trail=(x,y,w,h,r,o={})=>E.push({k:'tr',x,y,w,h,r,t:0,l:.4,d:0,seed:rnd(9),...o});
 /* 一次命中：先一帧亮，再炸，再留余韵 */
 function boom(x,y,p,dir=0,d=0){const c=d===2?LU:d?VI:CY,s=d===2?LP:d?PK:SN,q=Math.min(p,2.4);
- add(12,x,y,520*q+260,520*q+260,.15,hot(s,.8),{r:rnd(TAU),gr:1.6});add(12,x,y,1100*q+300,150,.13,hot(s,.9),{r:dir,gr:1.5});add(14,x,y,560*q+200,560*q+200,.16,hot(c,.35));
- add(16,x,y,260*q,260*q,.26,hot(c,.75),{gr:4});if(p>1)wave(x,y,.6*q)
+ /* 一颗小星芒加一道细长的贯穿光，光晕压低，别把人吞掉 */add(12,x,y,300*q+150,300*q+150,.12,hot(s,.55),{r:rnd(TAU),gr:1.5});add(12,x,y,1250*q+400,74,.13,hot(s,.62),{r:dir,gr:1.4});add(14,x,y,430*q+180,430*q+180,.14,hot(c,.13));
+ add(16,x,y,260*q,260*q,.24,hot(c,.42),{gr:4});if(p>1)wave(x,y,.6*q)
  sparks(x,y,12*q+4|0,4600*Math.sqrt(q),dir,.85,c);sparks(x,y,8*q|0,2600,dir+3.1,1.3,s);glint(x,y,9*q|0,300*q,s);
  fog(x,y,2+2*q|0,330*q,d===1?{c:[.3,.16,.5],ad:.2}:{});if(!d)shards(x,y,9+12*q|0,1500+800*q,.75+.25*q,{dir,arc:1.35})}
 /* 冰锥破土：先裂地，再顶出来，最后碎掉 */
-const spike=(x,h,ang,l,o={})=>{add(0,x,60,h,h*rnd(.23,.3)*(rnd()<.5?-1:1),l,hot(ICE,o.dk?.62:1.06),{sp:1,x0:x,ang,h0:h,cl:78+(o.dk?-34:0),z:1,...o});if(!o.dk){fog(x,20,2,260,{z:2,vy:-60});glint(x,-h*.4,3,180);add(14,x,30,460,120,.3,hot(CY,.35),{z:1})}};
+const spike=(x,h,ang,l,o={})=>{add(rnd()<.5?0:1,x,60,h,h*rnd(.23,.3)*(rnd()<.5?-1:1),l,hot(ICE,o.dk?.62:1.06),{sp:1,x0:x,ang,h0:h,cl:78+(o.dk?-34:0),z:1,...o});if(!o.dk){fog(x,20,2,260,{z:2,vy:-60});glint(x,-h*.4,3,180);add(14,x,30,460,120,.3,hot(CY,.35),{z:1})}};
 const stepFx=dt=>{for(const w of WV)w.t+=dt;WV=WV.filter(w=>w.t<.6);
  for(const e of E){e.t+=dt;if(e.vx){e.x+=e.vx*dt;e.y+=(e.vy||0)*dt}}E=E.filter(e=>e.t<e.l);
  for(const p of P){p.l-=dt;if(p.sp===1){const t=p.m-p.l,q=clamp(t/.13,0,1),b=1+2.4*(q-1)**3+1.4*(q-1)**2;p.x=p.x0+Math.cos(p.ang)*p.h0*(b*.96-.5);p.y=85+Math.sin(p.ang)*p.h0*(b*.96-.5);p.r=p.ang;if(p.l<=0&&!p.dk){for(let i=0;i<4;i++)shards(p.x0+Math.cos(p.ang)*p.h0*i*.22,Math.sin(p.ang)*p.h0*i*.22,2,900,.8);fog(p.x0,-p.h0*.3,1,300);glint(p.x0,-p.h0*.4,4,300)}continue}
@@ -31,10 +31,10 @@ const stepFx=dt=>{for(const w of WV)w.t+=dt;WV=WV.filter(w=>w.t<.6);
 /* ---- 画 ---- */
 const NP=1200,pd=new Float32Array(NP*12);let S,pb,sprP,slP,trP,toP,buP,seP;
 const fxInit=CAM=>{S=mesh(1,1);pb=gl.createBuffer();gl.bindVertexArray(S.o);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,pd,gl.DYNAMIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(i+1,1)}
- sprP=prog(`in vec2 a;layout(location=1)in vec4 b;layout(location=2)in vec4 c;layout(location=3)in vec4 d;out vec2 uv;out vec4 col;out float wy;flat out vec3 K;${CAM}
+ sprP=prog(`in vec2 a;layout(location=1)in vec4 b;layout(location=2)in vec4 c;layout(location=3)in vec4 d;out vec2 uv;out vec4 col;out float wy;flat out vec3 K;flat out float sd;${CAM}
 const vec4 R[15]=vec4[15](vec4(0.,0.,1024.,256.),vec4(0.,256.,1024.,256.),vec4(1024.,0.,256.,256.),vec4(1280.,0.,256.,256.),vec4(1536.,0.,256.,256.),vec4(1792.,0.,256.,256.),vec4(1024.,256.,256.,256.),vec4(1280.,256.,256.,256.),vec4(1536.,256.,256.,128.),vec4(1792.,256.,256.,256.),vec4(0.,512.,512.,512.),vec4(512.,512.,512.,512.),vec4(1024.,512.,512.,512.),vec4(1536.,512.,512.,512.),vec4(1536.,384.,256.,128.));
-void main(){vec2 p=(a-.5)*b.zw;float cs=cos(d.x),s=sin(d.x);p=vec2(p.x*cs-p.y*s,p.x*s+p.y*cs)+b.xy;int k=int(d.y+.5);if(k==18)k=14;else if(k>13)k+=20;uv=k<15?(R[k].xy+mix(vec2(1.),R[k].zw-1.,a))/vec2(2048.,1024.):a*2.-1.;col=c;K=vec3(d.y>17.5?8.:d.y,d.z,d.w);wy=p.y;gl_Position=pj(p);}`,
-`in vec2 uv;in vec4 col;in float wy;flat in vec3 K;out vec4 o;uniform sampler2D fx;void main(){vec4 c;if(K.x<13.5)c=texture(fx,uv);else{float a,r=length(uv);if(K.x<14.5)a=pow(max(0.,1.-r),2.2);else if(K.x<15.5){float x=abs(uv.x);a=exp(-uv.y*uv.y*7.)*pow(max(0.,1.-x),.6)*(uv.x>0.?1.:.75);}else if(K.x<16.5){float w=.013;a=exp(-pow((r-.86)/w,2.))+.16*smoothstep(.45,.86,r)*smoothstep(.9,.86,r);}else{vec2 q=abs(uv);a=exp(-r*r*26.)+.6*(exp(-q.y*34.)*pow(max(0.,1.-q.x),2.)+exp(-q.x*34.)*pow(max(0.,1.-q.y),2.));a*=smoothstep(1.,.7,r);}c=vec4(a);}
+void main(){vec2 p=(a-.5)*b.zw;float cs=cos(d.x),s=sin(d.x);p=vec2(p.x*cs-p.y*s,p.x*s+p.y*cs)+b.xy;int k=int(d.y+.5);if(k==18)k=14;else if(k>13)k+=20;uv=k<15?(R[k].xy+mix(vec2(1.),R[k].zw-1.,a))/vec2(2048.,1024.):a*2.-1.;col=c;K=vec3(d.y>17.5?8.:d.y,d.z,d.w);wy=p.y;sd=fract(b.z*.137+b.w*.071);gl_Position=pj(p);}`,
+`in vec2 uv;in vec4 col;in float wy;flat in vec3 K;flat in float sd;out vec4 o;uniform sampler2D fx;uniform float gt;void main(){vec4 c;if(K.x<13.5){c=texture(fx,uv);if(K.x<7.5){/* 冰面上慢慢滑过去的一道反光 */float g=fract(gt*.42+sd)*2.6-.6-(uv.x*(K.x<1.5?2.:8.)+uv.y*2.2-(K.x<1.5?0.:4.));g=mix(g,fract(g),step(1.5,K.x));c.rgb+=c.a*vec3(.95,1.05,1.3)*exp(-g*g*90.)*(K.x<1.5?.75:.55);}}else{float a,r=length(uv);if(K.x<14.5)a=pow(max(0.,1.-r),2.2);else if(K.x<15.5){float x=abs(uv.x);a=exp(-uv.y*uv.y*7.)*pow(max(0.,1.-x),.6)*(uv.x>0.?1.:.75);}else if(K.x<16.5){float w=.013;a=exp(-pow((r-.86)/w,2.))+.16*smoothstep(.45,.86,r)*smoothstep(.9,.86,r);}else{vec2 q=abs(uv);a=exp(-r*r*26.)+.6*(exp(-q.y*34.)*pow(max(0.,1.-q.x),2.)+exp(-q.x*34.)*pow(max(0.,1.-q.y),2.));a*=smoothstep(1.,.7,r);}c=vec4(a);}
  float m=col.a;if(K.z>0.)m*=smoothstep(K.z+26.,K.z-60.,wy);o=vec4(c.rgb*col.rgb*m,c.a*m*(1.-K.y));}`);
  const QV=`in vec2 a;out vec2 uv;${CAM}uniform vec4 at;uniform vec2 sz;void main(){uv=a*2.-1.;vec2 p=uv*sz;float c=cos(at.z),s=sin(at.z);gl_Position=pj(vec2(p.x*c-p.y*s,p.x*s+p.y*c)+at.xy);}`;
  /* 刀光：沿弧线拉丝的噪声，边缘一条极亮的刃口，尾巴被噪声啃掉 */
@@ -73,7 +73,7 @@ void main(){float t=pr.x*.55,h=(1.-uv.y)*.5,x=uv.x*2.9,lv=pr.z;vec3 c=vec3(0.);f
 const sprites=(z,use)=>{let n=0;for(const p of P){if(p.z!==z)continue;if(n>=NP)break;const q=p.l/p.m,t=1-q;let w=p.w*(1+p.gr*t),h=p.h*(1+p.gr*t),a=p.a,r=p.r;
   if(p.sp){a*=Math.min(1,(p.m-p.l)/.05)}else if(p.pop){const e=ease((p.m-p.l)/.28);w*=e;h*=e;a*=Math.min(1,q*2.2)}else if(p.k===10||p.k===11)a*=Math.min(1,t*9)*q*q*1.5;else if(p.gr)a*=q*q;else a*=Math.min(1,q*3);
   if(p.fi)a*=Math.min(1,(p.m-p.l)/p.fi);if(p.tw!==undefined)a*=.45+.55*Math.sin((p.m-p.l)*17+p.tw)**2;if(p.tm){const c=Math.cos((p.tp+=p.hold?0:p.tm*FT));h*=Math.sign(c||1)*Math.max(.16,Math.abs(c))}if(p.st){r=Math.atan2(p.vy,p.vx);w+=Math.hypot(p.vx,p.vy)*p.st}
-  pd.set([p.x,p.y,w,h,...p.c,a,r,p.k,p.ad,p.cl],n++*12)}if(!n)return;use(sprP);gl.bindVertexArray(S.o);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,pd.subarray(0,n*12));gl.drawElementsInstanced(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0,n)};
+  pd.set([p.x,p.y,w,h,...p.c,a,r,p.k,p.ad,p.cl],n++*12)}if(!n)return;gl.uniform1f(use(sprP).gt,T%600);gl.bindVertexArray(S.o);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,pd.subarray(0,n*12));gl.drawElementsInstanced(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0,n)};
 const effects=use=>{for(const e of E){const t=e.t/e.l;if(e.k==='sl'){const u=use(slP);gl.uniform4f(u.at,e.x,e.y,e.r,0);gl.uniform2f(u.sz,e.s,e.s*e.sq);gl.uniform4f(u.pr,ease(t/.42)*1.02,clamp((t-.22)/.78,0,1),1,0);gl.uniform4f(u.ar,e.a0*e.dir,e.sp,e.dir,e.w);gl.uniform1f(u.dk,e.d);gl.uniform1f(u.sd,e.seed)}
  else if(e.k==='tr'){const u=use(trP);gl.uniform4f(u.at,e.x-Math.cos(e.r)*e.w,e.y-Math.sin(e.r)*e.w,e.r,0);gl.uniform2f(u.sz,e.w,e.h);gl.uniform4f(u.pr,e.t,t,(e.live?1:(1-t)**1.3)*(e.o||1),0);gl.uniform1f(u.dk,e.d);gl.uniform1f(u.sd,e.seed)}
  else if(e.k==='bu'){const u=use(buP);gl.uniform4f(u.at,e.x,e.y,0,0);gl.uniform2f(u.sz,e.w,e.h);gl.uniform4f(u.pr,e.t,t,ease(e.t/.25),0)}
